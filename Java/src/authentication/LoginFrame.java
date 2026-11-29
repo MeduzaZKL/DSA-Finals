@@ -222,7 +222,7 @@ public class LoginFrame extends javax.swing.JFrame {
                 this, "Login Successful!"
             );
 
-            Signup signup =  new Signup();
+            SigninFrame signup =  new SigninFrame();
             signup.setVisible(true);
             
             this.dispose();
@@ -258,7 +258,7 @@ public class LoginFrame extends javax.swing.JFrame {
      * This is the function for changing the login page to sign-up page.  
      */
     private void jRegisterActionPerformed(java.awt.event.ActionEvent evt) {                                          
-        SigninFrame signup =  new SigninFrame();
+    	SigninFrame signup =  new SigninFrame();
         signup.setVisible(true);
         
         this.dispose();
