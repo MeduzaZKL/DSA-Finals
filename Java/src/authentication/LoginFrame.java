@@ -1,4 +1,7 @@
 package authentication;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
 
 /*
  * Login button: jLoginActionPerformed
@@ -171,36 +174,99 @@ public class LoginFrame extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>                        
-
+    
+    private boolean validateLogin(String user, String pass) {
+    	String filePath = "Database/accounts.txt";
+    	
+    	try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+    		String line;
+    		
+    		while ((line = reader.readLine()) != null) {
+    			
+    			String[] account = line.split(",", - 1);
+    			
+    				if (account.length == 2) {
+    					String savedUser = account [0];
+    					String savedPass = account [1];
+    					
+    					if (user.equals(savedUser) && pass.equals(savedPass)) {
+    						return true;
+    					}
+    				}
+    			}
+    	} catch (IOException e) {
+    		javax.swing.JOptionPane.showMessageDialog( this, "Error: " + e.getMessage());
+    	}
+    	
+    	return false;
+    }
+    
     private void jUsernameActionPerformed(java.awt.event.ActionEvent evt) {                                          
-        // TODO add your handling code here:
+        
     }                                         
 
-    private void jLoginActionPerformed(java.awt.event.ActionEvent evt) {                                       
-        // TODO add your handling code here:
-    }                                      
+    private void jLoginActionPerformed(java.awt.event.ActionEvent evt) {
 
-    private void jshow_passwordActionPerformed(java.awt.event.ActionEvent evt) {                                               
-        // TODO add your handling code here:
+        String username = jUsername.getText();
+        String password = new String(jPasswordField1.getPassword());
+
+        if (username.isEmpty() || password.isEmpty()) {
+
+            javax.swing.JOptionPane.showMessageDialog(
+                this, "Please fill in all fields."
+            );
+
+        } else if (validateLogin(username, password)) {
+
+            javax.swing.JOptionPane.showMessageDialog(
+                this, "Login Successful!"
+            );
+
+            Signup signup =  new Signup();
+            signup.setVisible(true);
+            
+            this.dispose();
+
+        } else {
+
+            javax.swing.JOptionPane.showMessageDialog(
+                this, "Incorrect username or password."
+            );
+        }
+    }        
+    
+    /*
+     * This is the function for showing or hiding the password.  
+     */
+    
+    private void jshow_passwordActionPerformed(java.awt.event.ActionEvent evt) { 
+    	
+        if (jshow_password.isSelected()) {
+        	jPasswordField1.setEchoChar((char) 0);
+        }
+        
+        else {
+        	jPasswordField1.setEchoChar('*');
+        }
     }                                              
 
     private void jPasswordField1ActionPerformed(java.awt.event.ActionEvent evt) {                                                
-        // TODO add your handling code here:
+        
     }                                               
-
+    
+    /*
+     * This is the function for changing the login page to sign-up page.  
+     */
     private void jRegisterActionPerformed(java.awt.event.ActionEvent evt) {                                          
-        // TODO add your handling code here:
+        SigninFrame signup =  new SigninFrame();
+        signup.setVisible(true);
+        
+        this.dispose();
     }                                         
 
-    /**
-     * @param args the command line arguments
-     */
+   
     public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
+        
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
