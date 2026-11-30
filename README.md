@@ -3,15 +3,16 @@
 ### NetBeans GUI project
 
 ```text
+Database/
+  account.txt
 Java/
   src/
     authentication/
-      LoginFrame.java
-      LoginFrame.form
-      SigninFrame.java
-      SigninFrame.form
+      SignInFrame.java
+      SignInFrame.form
+      SignUpFrame.java
+      SignUpFrame.form
     dashboard/
       MainDashboardFrame.java
       MainDashboardFrame.form
-```
-Yang File Structure lang ang titignan nyo good luck backend 
+``` 
