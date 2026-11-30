@@ -8,8 +8,8 @@ Database/
 Java/
   src/
     authentication/
-      SignInFrame.java
-      SignInFrame.form
+      SigninFrame.java
+      SigninFrame.form
       SignUpFrame.java
       SignUpFrame.form
     dashboard/
