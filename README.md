@@ -16,3 +16,5 @@ Java/
       MainDashboardFrame.java
       MainDashboardFrame.form
 ``` 
+
+Mag Install kayo JDK 25 (or newer).
