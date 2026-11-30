@@ -11,14 +11,14 @@ import java.io.IOException;
  * 
  */
 
-public class SignInFrame extends javax.swing.JFrame {
+public class SigninFrame extends javax.swing.JFrame {
     
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(SignInFrame.class.getName());
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(SigninFrame.class.getName());
 
     /**
      * Creates new form LoginFrame
      */
-    public SignInFrame() {
+    public SigninFrame() {
         initComponents();
     }
 
@@ -280,7 +280,7 @@ public class SignInFrame extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new SignInFrame().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new SigninFrame().setVisible(true));
     }
 
     // Variables declaration - do not modify                     
