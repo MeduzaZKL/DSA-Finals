@@ -6,6 +6,21 @@
     "configurations": [
         {
             "type": "java",
+            "name": "SignInFrame",
+            "request": "launch",
+            "mainClass": "authentication.SignInFrame",
+            "projectName": "DSA - Finals"
+            "cwd": "${workspaceFolder}/Java"
+        },
+        {
+            "type": "java",
+            "name": "SignUpFrame",
+            "request": "launch",
+            "mainClass": "authentication.SignUpFrame",
+            "projectName": "DSA - Finals"
+        },
+        {
+            "type": "java",
             "name": "SigninFrame",
             "request": "launch",
             "mainClass": "Java.src.authentication.SigninFrame",
