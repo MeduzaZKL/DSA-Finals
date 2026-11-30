@@ -9,7 +9,7 @@
             "name": "SignInFrame",
             "request": "launch",
             "mainClass": "authentication.SignInFrame",
-            "projectName": "DSA - Finals"
+            "projectName": "DSA - Finals",
             "cwd": "${workspaceFolder}/Java"
         },
         {
