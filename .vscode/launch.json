@@ -1,64 +1,29 @@
 {
-    // Use IntelliSense to learn about possible attributes.
-    // Hover to view descriptions of existing attributes.
-    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "type": "java",
-            "name": "SignInFrame",
-            "request": "launch",
-            "mainClass": "authentication.SignInFrame",
-            "projectName": "DSA - Finals"
-            "cwd": "${workspaceFolder}/Java"
-        },
-        {
-            "type": "java",
-            "name": "SignUpFrame",
-            "request": "launch",
-            "mainClass": "authentication.SignUpFrame",
-            "projectName": "DSA - Finals"
-        },
-        {
-            "type": "java",
-            "name": "SigninFrame",
-            "request": "launch",
-            "mainClass": "Java.src.authentication.SigninFrame",
-            "projectName": "DSA - Finals_189431af"
-        },
-        {
-            "type": "java",
-            "name": "LoginFrame",
-            "request": "launch",
-            "mainClass": "Java.src.authentication.LoginFrame",
-            "projectName": "DSA - Finals_189431af"
-        },
-        {
-            "type": "java",
-            "name": "LoginFrame",
-            "request": "launch",
-            "mainClass": "authentication.LoginFrame",
-            "classPaths": [
-                "${workspaceFolder}/Java/build/classes"
-            ]
-        },
-        {
-            "type": "java",
-            "name": "SigninFrame",
-            "request": "launch",
-            "mainClass": "authentication.SigninFrame",
-            "classPaths": [
-                "${workspaceFolder}/Java/build/classes"
-            ]
-        },
-        {
-            "type": "java",
-            "name": "Main Dashboard",
-            "request": "launch",
-            "mainClass": "dashboard.MainDashboardFrame",
-            "classPaths": [
-                "${workspaceFolder}/Java/build/classes"
-            ]
-        }
-    ]
+  "configurations": [
+    {
+      "mainClass": "authentication.SigninFrame",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/Java",
+      "projectName": "DSA - Finals",
+      "type": "java",
+      "name": "Sign In"
+    },
+    {
+      "mainClass": "authentication.SignUpFrame",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/Java",
+      "projectName": "DSA - Finals",
+      "type": "java",
+      "name": "Sign Up"
+    },
+    {
+      "mainClass": "dashboard.MainDashboardFrame",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/Java",
+      "projectName": "DSA - Finals",
+      "type": "java",
+      "name": "Main Dashboard"
+    }
+  ],
+  "version": "0.2.0"
 }
