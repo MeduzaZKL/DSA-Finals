@@ -48,3 +48,12 @@
 2026-12-03 13:40:35.125: [INFO] BookmarksLoadDropped droppedNodes=0
 2026-12-03 13:40:35.125: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
 2026-12-03 13:48:59.196: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-03 15:10:03.610: [INFO] CurrentProfilePath: C:\Users\HP Victus\OneDrive\Documents\KARL\DSA - Finals\.metadata\.plugins\org.eclipse.swt\EBWebView\Default
+2026-12-03 15:10:03.610: [INFO] Profiles total count: 1
+2026-12-03 15:10:03.610: [INFO] Profile: name=Profile 1 path=C:\Users\HP Victus\OneDrive\Documents\KARL\DSA - Finals\.metadata\.plugins\org.eclipse.swt\EBWebView\Default lastActive=2026-12-03T13:42:25.623Z
+2026-12-03 15:10:03.610: [INFO] LastUsedProfileDir: C:\Users\HP Victus\OneDrive\Documents\KARL\DSA - Finals\.metadata\.plugins\org.eclipse.swt\EBWebView\Default
+2026-12-03 15:10:03.610: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\HP Victus\OneDrive\Documents\KARL\DSA - Finals\.metadata\.plugins\org.eclipse.swt\EBWebView\Default lastActive=2026-12-03T13:42:25.623Z
+2026-12-03 15:10:03.610: [INFO] OnDoneLoading sync enabled: 0
+2026-12-03 15:10:03.610: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-03 15:10:03.610: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-03 15:10:03.610: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1

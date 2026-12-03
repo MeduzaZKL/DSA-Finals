@@ -1,3 +1,5 @@
-2026/12/03-21:37:07.546 7b50 Reusing MANIFEST C:\Users\HP Victus\OneDrive\Documents\KARL\DSA - Finals\.metadata\.plugins\org.eclipse.swt\EBWebView\Default\Site Characteristics Database/MANIFEST-000001
-2026/12/03-21:37:07.547 7b50 Recovering log #3
-2026/12/03-21:37:07.547 7b50 Reusing old log C:\Users\HP Victus\OneDrive\Documents\KARL\DSA - Finals\.metadata\.plugins\org.eclipse.swt\EBWebView\Default\Site Characteristics Database/000003.log 
+2026/12/03-23:10:03.610 3e00 Log #3: 6 ops saved to Table #4 OK
+2026/12/03-23:10:03.614 3e00 Archiving C:\Users\HP Victus\OneDrive\Documents\KARL\DSA - Finals\.metadata\.plugins\org.eclipse.swt\EBWebView\Default\Site Characteristics Database/000003.log: OK
+2026/12/03-23:10:03.614 3e00 Table #4: 6 entries OK
+2026/12/03-23:10:03.618 3e00 Archiving C:\Users\HP Victus\OneDrive\Documents\KARL\DSA - Finals\.metadata\.plugins\org.eclipse.swt\EBWebView\Default\Site Characteristics Database/MANIFEST-000001: OK
+2026/12/03-23:10:03.634 3e00 **** Repaired leveldb C:\Users\HP Victus\OneDrive\Documents\KARL\DSA - Finals\.metadata\.plugins\org.eclipse.swt\EBWebView\Default\Site Characteristics Database; recovered 1 files; 243 bytes. Some data may have been lost. ****

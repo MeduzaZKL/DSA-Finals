@@ -1,3 +1,2 @@
-2026/12/03-21:40:35.258 6f80 Reusing MANIFEST C:\Users\HP Victus\OneDrive\Documents\KARL\DSA - Finals\.metadata\.plugins\org.eclipse.swt\EBWebView\Default\Local Storage\leveldb/MANIFEST-000001
-2026/12/03-21:40:35.261 6f80 Recovering log #3
-2026/12/03-21:40:35.269 6f80 Reusing old log C:\Users\HP Victus\OneDrive\Documents\KARL\DSA - Finals\.metadata\.plugins\org.eclipse.swt\EBWebView\Default\Local Storage\leveldb/000003.log 
+2026/12/03-23:10:03.861 5d38 Creating DB C:\Users\HP Victus\OneDrive\Documents\KARL\DSA - Finals\.metadata\.plugins\org.eclipse.swt\EBWebView\Default\Local Storage\leveldb since it was missing.
+2026/12/03-23:10:03.892 5d38 Reusing MANIFEST C:\Users\HP Victus\OneDrive\Documents\KARL\DSA - Finals\.metadata\.plugins\org.eclipse.swt\EBWebView\Default\Local Storage\leveldb/MANIFEST-000001
