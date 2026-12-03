@@ -1,0 +1,4 @@
+INDEX VERSION 1.134+C:\Users\HP Victus\OneDrive\Documents\KARL\DSA - Finals\.metadata\.plugins\org.eclipse.jdt.core
+1865797976.index
+3484518083.index
+4222480609.index
