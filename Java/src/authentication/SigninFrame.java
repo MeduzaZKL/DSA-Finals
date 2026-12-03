@@ -176,7 +176,8 @@ public class SigninFrame extends javax.swing.JFrame {
     }// </editor-fold>                        
     
     private boolean validateLogin(String user, String pass) {
-    	String filePath = "DSA-Finals/Database/accounts.txt";
+        //tangina ka matt ayusin mo tong code na ginawa mo
+    	String filePath = "..\\Database\\accounts.txt";
     	
     	try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
     		String line;
