@@ -4,7 +4,7 @@
 
 ```text
 Database/
-  account.txt
+  accounts.txt
 Java/
   src/
     authentication/
