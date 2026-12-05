@@ -1,4 +1,8 @@
 package authentication;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.BufferedWriter;
+import java.io.IOException;
 
 public class SignUpFrame extends javax.swing.JFrame {
 
@@ -30,7 +34,7 @@ public class SignUpFrame extends javax.swing.JFrame {
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-
+    	
         jPanel3 = new javax.swing.JPanel();
         Right = new javax.swing.JPanel();
         Left = new javax.swing.JPanel();
@@ -91,11 +95,15 @@ public class SignUpFrame extends javax.swing.JFrame {
         jPasswordField1.setText("Atleast 5 characters");
 
         jShowUserPassword.setText("Show Password");
-
+        jShowUserPassword.addActionListener(
+        	    this::jShowUserPasswordActionPerformed
+        	);
+        
         jButton1.setBackground(new java.awt.Color(0, 102, 153));
         jButton1.setForeground(new java.awt.Color(255, 255, 255));
         jButton1.setText("Create Account");
-
+        jButton1.addActionListener(this::jButton1ActionPerformed);
+        
         jLabel5.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jLabel5.setText("Already have an account?");
 
@@ -183,15 +191,106 @@ public class SignUpFrame extends javax.swing.JFrame {
         );
 
         pack();
-    }// </editor-fold>//GEN-END:initComponents
+    }
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jButton2ActionPerformed
+        SigninFrame signin = new SigninFrame();
+        signin.setVisible(true);
+        
+        this.dispose();
+    }
 
-    /**
-     * @param args the command line arguments
-     */
+
+		private boolean createAccount(String username, String password) {
+		
+		    if (username.isEmpty() || password.isEmpty()) {
+		
+		        javax.swing.JOptionPane.showMessageDialog(
+		            this, "Please fill in all fields."
+		        );
+		
+		        return false;
+		    }
+		
+		    if (username.contains(",") || password.contains(",")) {
+		
+		        javax.swing.JOptionPane.showMessageDialog(
+		            this, "Commas are not allowed."
+		        );
+		
+		        return false;
+		    }
+		
+		    File folder = new File("Database");
+		
+		    if (!folder.exists()) {
+		        folder.mkdirs();
+		    }
+		
+		    File file = new File(folder, "accounts.txt");
+		
+		    try (BufferedWriter writer = new BufferedWriter(
+		            new FileWriter(file, true))) {
+		
+		        writer.write(username + "," + password);
+		        writer.newLine();
+		
+		        return true;
+		
+		    } catch (IOException e) {
+		
+		        javax.swing.JOptionPane.showMessageDialog(
+		            this, "Error saving account: " + e.getMessage()
+		        );
+		
+		        return false;
+		    }
+		}
+
+
+
+		private void jButton1ActionPerformed(
+		        java.awt.event.ActionEvent evt) {
+		
+		    String username = jUserSelectedUsername.getText().trim();
+		
+		    String password = new String(
+		        jPasswordField1.getPassword()
+		    );
+		
+		    if (createAccount(username, password)) {
+		
+		        javax.swing.JOptionPane.showMessageDialog(
+		            this, "Account created successfully!"
+		        );
+		
+		        jUserSelectedUsername.setText("");
+		        jPasswordField1.setText("");
+		
+		        SigninFrame signin = new SigninFrame();
+		        signin.setVisible(true);
+		
+		        this.dispose();
+		    }
+		}
+
+
+		private void jShowUserPasswordActionPerformed(
+		        java.awt.event.ActionEvent evt) {
+		
+		    if (jShowUserPassword.isSelected()) {
+		
+		        // Show password
+		        jPasswordField1.setEchoChar((char) 0);
+		
+		    } else {
+		
+		        // Hide password
+		        jPasswordField1.setEchoChar('\u2022');
+		
+		    }
+		}
+
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">

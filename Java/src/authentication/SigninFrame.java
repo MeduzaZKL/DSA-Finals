@@ -2,6 +2,7 @@ package authentication;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.File;
 
 /*
  * Login button: jLoginActionPerformed
@@ -176,31 +177,43 @@ public class SigninFrame extends javax.swing.JFrame {
     }// </editor-fold>                        
     
     private boolean validateLogin(String user, String pass) {
-        //tangina ka matt ayusin mo tong code na ginawa mo
-    	String filePath = "..\\Database\\accounts.txt";
-    	
-    	try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
-    		String line;
-    		
-    		while ((line = reader.readLine()) != null) {
-    			
-    			String[] account = line.split(",", - 1);
-    			
-    				if (account.length == 2) {
-    					String savedUser = account [0];
-    					String savedPass = account [1];
-    					
-    					if (user.equals(savedUser) && pass.equals(savedPass)) {
-    						return true;
-    					}
-    				}
-    			}
-    	} catch (IOException e) {
-    		javax.swing.JOptionPane.showMessageDialog( this, "Error: " + e.getMessage());
-    	}
-    	
-    	return false;
+
+    	String filePath = "Database/accounts.txt";
+
+    	File file = new File(filePath);
+
+    try (BufferedReader reader = new BufferedReader(
+            new FileReader(file))) {
+
+        	String line;
+
+        	while ((line = reader.readLine()) != null) {
+
+        		String[] account = line.split(",", -1);
+
+            if (account.length == 2) {
+
+                String savedUser = account[0].trim();
+                String savedPass = account[1].trim();
+
+                if (user.trim().equals(savedUser) &&
+                    pass.equals(savedPass)) {
+
+                    return true;
+                }
+            }
+        }
+
+    } catch (IOException e) {
+
+        javax.swing.JOptionPane.showMessageDialog(
+            this, "Database Error: " + e.getMessage()
+        );
     }
+
+    return false;
+}
+
     
     private void jUsernameActionPerformed(java.awt.event.ActionEvent evt) {                                          
         
@@ -223,8 +236,8 @@ public class SigninFrame extends javax.swing.JFrame {
                 this, "Login Successful!"
             );
 
-            SignUpFrame signup =  new SignUpFrame();
-            signup.setVisible(true);
+            dashboard.MainDashboardFrame home =  new dashboard.MainDashboardFrame();
+            home.setVisible(true);
             
             this.dispose();
 
