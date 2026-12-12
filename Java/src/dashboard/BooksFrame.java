@@ -10,7 +10,6 @@ import java.awt.image.ConvolveOp;
 import java.awt.image.Kernel;
 
 public class BooksFrame extends JFrame {
-
     private static final Color NAVY = new Color(0, 78, 116);
     private static final Color BLUE = new Color(0, 102, 153);
     private static final Color LIGHT_BLUE = new Color(235, 245, 250);
@@ -19,15 +18,13 @@ public class BooksFrame extends JFrame {
     private static final Color TEXT = new Color(42, 52, 60);
 
     private static final String[] CATEGORIES = {
-            "Mathematics",
-            "Science",
-            "English",
-            "Filipino",
-            "Social Studies",
-            "Arts and Humanities",
-            "Technical & Vocational Education",
-            "Technology and Computer Studies"
+        "Mathematics", "Science", "English", "Filipino",
+        "Social Studies", "Arts and Humanities",
+        "Technical & Vocational Education",
+        "Technology and Computer Studies"
     };
+
+    private final BookHelper bookHelper = new BookHelper();
 
     private JPanel page;
     private JPanel drawer;
@@ -56,7 +53,7 @@ public class BooksFrame extends JFrame {
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(Color.WHITE);
 
-        // Fixed top navigation bar (matches MainDashboardFrame)
+        // Header
         JPanel header = new JPanel(new BorderLayout(15, 0));
         header.setBackground(Color.WHITE);
         header.setBorder(new EmptyBorder(15, 24, 15, 24));
@@ -84,7 +81,7 @@ public class BooksFrame extends JFrame {
             if (query.isEmpty()) {
                 showMessage("Search Books", "Enter a book title, author, or subject to search.");
             } else {
-                showMessage("Search Books", "Searching catalog for: \"" + query + "\"");
+                showBooks("Search Results: " + query, bookHelper.searchBooks(query));
             }
         };
         searchField.addActionListener(searchAction);
@@ -103,7 +100,7 @@ public class BooksFrame extends JFrame {
         header.add(searchPanel, BorderLayout.CENTER);
         header.add(brand, BorderLayout.EAST);
 
-        // Scrollable catalog content
+        // Catalog content
         JPanel content = new JPanel();
         content.setBackground(Color.WHITE);
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
@@ -125,12 +122,10 @@ public class BooksFrame extends JFrame {
             gridPanel.add(categoryCard(category));
         }
 
-        // Wrap gridPanel so it stretches horizontally while keeping natural card row height
         JPanel gridWrapper = new JPanel(new BorderLayout());
         gridWrapper.setOpaque(false);
         gridWrapper.setAlignmentX(Component.LEFT_ALIGNMENT);
         gridWrapper.add(gridPanel, BorderLayout.NORTH);
-
         content.add(gridWrapper);
 
         JScrollPane scrollPane = new JScrollPane(content);
@@ -148,7 +143,8 @@ public class BooksFrame extends JFrame {
         card.setPreferredSize(new Dimension(340, 112));
         card.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-        JLabel titleLabel = new JLabel("<html><body style='width: 195px;'>" + categoryName + "</body></html>");
+        JLabel titleLabel = new JLabel("<html><body style='width: 195px;'>"
+                + categoryName + "</body></html>");
         titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
         titleLabel.setForeground(TEXT);
 
@@ -174,11 +170,44 @@ public class BooksFrame extends JFrame {
 
             @Override
             public void mouseClicked(MouseEvent e) {
-                showMessage(categoryName, "Books under \"" + categoryName + "\" will be displayed here.");
+                showBooks(categoryName, bookHelper.getBooksBySubject(categoryName));
             }
         });
-
         return card;
+    }
+
+    private void showBooks(String title, BookArray books) {
+        if (books.isEmpty()) {
+            showMessage(title, "No matching books were found.");
+            return;
+        }
+
+        String[] columns = {"Title", "Author", "Subject", "Year", "ISBN"};
+        Object[][] rows = new Object[books.size()][columns.length];
+
+        for (int i = 0; i < books.size(); i++) {
+            Book book = books.get(i);
+            rows[i][0] = book.getTitle();
+            rows[i][1] = book.getAuthor();
+            rows[i][2] = book.getSubject();
+            rows[i][3] = book.getYear();
+            rows[i][4] = book.getIsbn();
+        }
+
+        JTable table = new JTable(rows, columns);
+        table.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        table.setRowHeight(25);
+        table.setFillsViewportHeight(true);
+        table.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+        table.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
+        table.setEnabled(false);
+
+        JScrollPane scrollPane = new JScrollPane(table);
+        scrollPane.setPreferredSize(new Dimension(760, Math.min(300, 55 + books.size() * 28)));
+
+        JOptionPane.showMessageDialog(
+                this, scrollPane, title + " — " + books.size() + " book(s)",
+                JOptionPane.INFORMATION_MESSAGE);
     }
 
     private static class CategoryCardPanel extends JPanel {
@@ -200,7 +229,8 @@ public class BooksFrame extends JFrame {
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON);
 
             int w = getWidth();
             int h = getHeight();
@@ -208,12 +238,11 @@ public class BooksFrame extends JFrame {
 
             g2.setColor(hovered ? LIGHT_BLUE : CARD_BG);
             g2.fill(roundRect);
-
             g2.setColor(hovered ? BLUE : CARD_BORDER);
             g2.setStroke(new BasicStroke(hovered ? 1.8f : 1.2f));
             g2.draw(roundRect);
-
             g2.dispose();
+
             super.paintComponent(g);
         }
     }
@@ -235,9 +264,8 @@ public class BooksFrame extends JFrame {
         drawerX = -260;
         menuOverlay.setDrawerX(drawerX);
 
-        if (slideTimer != null && slideTimer.isRunning()) {
-            slideTimer.stop();
-        }
+        if (slideTimer != null && slideTimer.isRunning()) slideTimer.stop();
+
         slideTimer = new Timer(8, e -> {
             drawerX += 26;
             if (drawerX >= 0) {
@@ -251,9 +279,8 @@ public class BooksFrame extends JFrame {
 
     private void closeMenu() {
         if (!menuOpen) return;
-        if (slideTimer != null && slideTimer.isRunning()) {
-            slideTimer.stop();
-        }
+        if (slideTimer != null && slideTimer.isRunning()) slideTimer.stop();
+
         slideTimer = new Timer(8, e -> {
             drawerX -= 26;
             if (drawerX <= -260) {
@@ -382,9 +409,7 @@ public class BooksFrame extends JFrame {
             addMouseListener(new MouseAdapter() {
                 @Override
                 public void mousePressed(MouseEvent e) {
-                    if (e.getX() > 260) {
-                        closeMenu();
-                    }
+                    if (e.getX() > 260) closeMenu();
                 }
             });
         }
@@ -416,12 +441,14 @@ public class BooksFrame extends JFrame {
         protected void paintComponent(Graphics graphics) {
             super.paintComponent(graphics);
             Graphics2D g2 = (Graphics2D) graphics.create();
+
             if (blurredBackground != null) {
                 g2.drawImage(blurredBackground, 0, 0, getWidth(), getHeight(), null);
             } else {
                 g2.setColor(Color.WHITE);
                 g2.fillRect(0, 0, getWidth(), getHeight());
             }
+
             g2.setColor(new Color(0, 0, 0, 105));
             g2.fillRect(0, 0, getWidth(), getHeight());
             g2.dispose();
@@ -436,11 +463,11 @@ public class BooksFrame extends JFrame {
 
     private BufferedImage blurImage(BufferedImage source) {
         float[] matrix = {
-            1f/25, 1f/25, 1f/25, 1f/25, 1f/25,
-            1f/25, 1f/25, 1f/25, 1f/25, 1f/25,
-            1f/25, 1f/25, 1f/25, 1f/25, 1f/25,
-            1f/25, 1f/25, 1f/25, 1f/25, 1f/25,
-            1f/25, 1f/25, 1f/25, 1f/25, 1f/25
+            1f / 25, 1f / 25, 1f / 25, 1f / 25, 1f / 25,
+            1f / 25, 1f / 25, 1f / 25, 1f / 25, 1f / 25,
+            1f / 25, 1f / 25, 1f / 25, 1f / 25, 1f / 25,
+            1f / 25, 1f / 25, 1f / 25, 1f / 25, 1f / 25,
+            1f / 25, 1f / 25, 1f / 25, 1f / 25, 1f / 25
         };
         Kernel kernel = new Kernel(5, 5, matrix);
         ConvolveOp op = new ConvolveOp(kernel, ConvolveOp.EDGE_NO_OP, null);
