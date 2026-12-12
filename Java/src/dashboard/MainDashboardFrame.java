@@ -282,7 +282,7 @@ public class MainDashboardFrame extends JFrame {
         drawer.setLayout(new BoxLayout(drawer, BoxLayout.Y_AXIS));
         drawer.setBackground(NAVY);
         drawer.setBorder(new EmptyBorder(25, 0, 20, 0));
-
+       
         JLabel menuTitle = new JLabel("  UbianHub");
         menuTitle.setFont(new Font("Segoe UI", Font.BOLD, 20));
         menuTitle.setForeground(Color.WHITE);
@@ -339,7 +339,7 @@ public class MainDashboardFrame extends JFrame {
         books.addActionListener(e -> {
         	BooksFrame book =  new BooksFrame();
             book.setVisible(true);
-            
+           
             this.dispose();
         });
 
