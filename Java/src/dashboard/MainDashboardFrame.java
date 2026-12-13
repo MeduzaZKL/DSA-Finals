@@ -4,6 +4,7 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
 import authentication.SignUpFrame;
+import roomscheduling.RoomSchedulingFrame;
 
 import java.awt.*;
 import java.awt.event.*;
@@ -100,13 +101,14 @@ public class MainDashboardFrame extends JFrame {
         content.add(sectionTitle("Features"));
         content.add(Box.createVerticalStrut(16));
         content.add(featureCard("▣", "Book Borrowing",
-                "Browse available books and submit a borrowing request."));
+                "Browse available books and submit a borrowing request.", null));
         content.add(Box.createVerticalStrut(12));
         content.add(featureCard("▦", "Scheduling",
-                "Reserve a study room for your individual or group study sessions."));
+                "Reserve a study room for your individual or group study sessions.",
+                this::schedulingCardActionPerformed));
         content.add(Box.createVerticalStrut(12));
         content.add(featureCard("▶", "Access E-learning Materials",
-                "Explore digital learning materials and other academic resources."));
+                "Explore digital learning materials and other academic resources.", null));
         content.add(Box.createVerticalStrut(35));
 
         JPanel contact = new JPanel();
@@ -124,7 +126,7 @@ public class MainDashboardFrame extends JFrame {
         JLabel email = contactLine("Email: UbianHub@university.edu.ph");
         JLabel phone = contactLine("Phone: 09100000000");
         JLabel location = contactLine("Location: Kumintang Ibaba, Batangas City");
-
+        
         contact.add(contactTitle);
         contact.add(Box.createVerticalStrut(12));
         contact.add(email);
@@ -142,6 +144,21 @@ public class MainDashboardFrame extends JFrame {
         root.add(header, BorderLayout.NORTH);
         root.add(scrollPane, BorderLayout.CENTER);
         return root;
+    }
+
+    private void reserveActionPerformed(java.awt.event.ActionEvent evt) {
+        closeMenu();
+        RoomSchedulingFrame room = new RoomSchedulingFrame();
+        room.setVisible(true);
+
+        this.dispose();
+    }
+
+    private void schedulingCardActionPerformed(java.awt.event.ActionEvent evt) {
+        RoomSchedulingFrame room = new RoomSchedulingFrame();
+        room.setVisible(true);
+
+        this.dispose();
     }
 
     private JLabel sectionTitle(String text) {
@@ -175,7 +192,7 @@ public class MainDashboardFrame extends JFrame {
         return area;
     }
 
-    private JPanel featureCard(String symbol, String title, String description) {
+    private JPanel featureCard(String symbol, String title, String description, ActionListener onClick) {
         JPanel card = new JPanel(new BorderLayout(18, 0));
         card.setBackground(new Color(248, 251, 253));
         card.setBorder(BorderFactory.createCompoundBorder(
@@ -210,6 +227,28 @@ public class MainDashboardFrame extends JFrame {
 
         card.add(icon, BorderLayout.WEST);
         card.add(textPanel, BorderLayout.CENTER);
+
+        if (onClick != null) {
+            card.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            card.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    onClick.actionPerformed(
+                            new ActionEvent(card, ActionEvent.ACTION_PERFORMED, title));
+                }
+
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    card.setBackground(new Color(240, 247, 252));
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    card.setBackground(new Color(248, 251, 253));
+                }
+            });
+        }
+
         return card;
     }
 
@@ -282,7 +321,7 @@ public class MainDashboardFrame extends JFrame {
         drawer.setLayout(new BoxLayout(drawer, BoxLayout.Y_AXIS));
         drawer.setBackground(NAVY);
         drawer.setBorder(new EmptyBorder(25, 0, 20, 0));
-       
+
         JLabel menuTitle = new JLabel("  UbianHub");
         menuTitle.setFont(new Font("Segoe UI", Font.BOLD, 20));
         menuTitle.setForeground(Color.WHITE);
@@ -308,10 +347,7 @@ public class MainDashboardFrame extends JFrame {
             closeMenu();
             showMessage("Borrow a Book", "Book borrowing page will be connected here.");
         });
-        reserve.addActionListener(e -> {
-            closeMenu();
-            showMessage("Reserve a Study Room", "Study room reservation page will be connected here.");
-        });
+        reserve.addActionListener(this::reserveActionPerformed);
         customer.addActionListener(e -> {
             closeMenu();
             showMessage("Customer Service", "Customer service page will be connected here.");
@@ -337,9 +373,9 @@ public class MainDashboardFrame extends JFrame {
             showMessage("What's New", "Updates and announcements will appear here.");
         });
         books.addActionListener(e -> {
-        	BooksFrame book =  new BooksFrame();
+            BooksFrame book = new BooksFrame();
             book.setVisible(true);
-           
+
             this.dispose();
         });
 

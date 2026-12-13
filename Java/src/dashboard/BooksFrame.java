@@ -138,6 +138,14 @@ public class BooksFrame extends JFrame {
         return root;
     }
 
+    private void reserveActionPerformed(java.awt.event.ActionEvent evt) {
+        closeMenu();
+        roomscheduling.RoomSchedulingFrame room = new roomscheduling.RoomSchedulingFrame();
+        room.setVisible(true);
+
+        this.dispose();
+    }
+
     private JPanel categoryCard(String categoryName) {
         CategoryCardPanel card = new CategoryCardPanel(categoryName);
         card.setPreferredSize(new Dimension(340, 112));
@@ -340,10 +348,7 @@ public class BooksFrame extends JFrame {
             closeMenu();
             showMessage("Borrow a Book", "Book borrowing page will be connected here.");
         });
-        reserve.addActionListener(e -> {
-            closeMenu();
-            showMessage("Reserve a Study Room", "Study room reservation page will be connected here.");
-        });
+        reserve.addActionListener(this::reserveActionPerformed);
         customer.addActionListener(e -> {
             closeMenu();
             showMessage("Customer Service", "Customer service page will be connected here.");
