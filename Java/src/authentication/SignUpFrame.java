@@ -87,12 +87,8 @@ public class SignUpFrame extends javax.swing.JFrame {
         jLabel3.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         jLabel3.setText("Username");
 
-        jUserSelectedUsername.setText("Example123");
-
         jLabel4.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         jLabel4.setText("Password");
-
-        jPasswordField1.setText("Atleast 5 characters");
 
         jShowUserPassword.setText("Show Password");
         jShowUserPassword.addActionListener(

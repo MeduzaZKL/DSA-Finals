@@ -148,14 +148,14 @@ public class MainDashboardFrame extends JFrame {
 
     private void reserveActionPerformed(java.awt.event.ActionEvent evt) {
         closeMenu();
-        RoomSchedulingFrame room = new RoomSchedulingFrame();
+        roomscheduling.RoomSchedulingFrame room = new roomscheduling.RoomSchedulingFrame();
         room.setVisible(true);
 
         this.dispose();
     }
 
     private void schedulingCardActionPerformed(java.awt.event.ActionEvent evt) {
-        RoomSchedulingFrame room = new RoomSchedulingFrame();
+    	roomscheduling.RoomSchedulingFrame room = new roomscheduling.RoomSchedulingFrame();
         room.setVisible(true);
 
         this.dispose();

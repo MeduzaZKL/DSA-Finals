@@ -79,8 +79,6 @@ public class SigninFrame extends javax.swing.JFrame {
         jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel2.setText("Please enter your details to login.");
 
-        jUsername.setHorizontalAlignment(javax.swing.JTextField.LEFT);
-        jUsername.setText("Example123");
         jUsername.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
         jUsername.addActionListener(this::jUsernameActionPerformed);
 
@@ -89,9 +87,6 @@ public class SigninFrame extends javax.swing.JFrame {
 
         jLabel4.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         jLabel4.setText("Password");
-
-        jPasswordField1.setText("Example123");
-        jPasswordField1.addActionListener(this::jPasswordField1ActionPerformed);
 
         jLogin.setBackground(new java.awt.Color(0, 102, 153));
         jLogin.setForeground(new java.awt.Color(255, 255, 255));
