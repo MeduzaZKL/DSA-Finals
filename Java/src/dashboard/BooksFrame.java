@@ -2,6 +2,11 @@ package dashboard;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+
+import catalog.Book;
+import catalog.BookArray;
+import catalog.BookHelper;
+
 import java.awt.*;
 import java.awt.event.*;
 import java.awt.geom.RoundRectangle2D;
@@ -53,7 +58,6 @@ public class BooksFrame extends JFrame {
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(Color.WHITE);
 
-        // Header
         JPanel header = new JPanel(new BorderLayout(15, 0));
         header.setBackground(Color.WHITE);
         header.setBorder(new EmptyBorder(15, 24, 15, 24));
@@ -81,7 +85,8 @@ public class BooksFrame extends JFrame {
             if (query.isEmpty()) {
                 showMessage("Search Books", "Enter a book title, author, or subject to search.");
             } else {
-                showBooks("Search Results: " + query, bookHelper.searchBooks(query));
+                BookArray results = bookHelper.searchBooks(query);
+                showBooks("Search Results: " + query, results);
             }
         };
         searchField.addActionListener(searchAction);
@@ -100,7 +105,6 @@ public class BooksFrame extends JFrame {
         header.add(searchPanel, BorderLayout.CENTER);
         header.add(brand, BorderLayout.EAST);
 
-        // Catalog content
         JPanel content = new JPanel();
         content.setBackground(Color.WHITE);
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
@@ -150,7 +154,7 @@ public class BooksFrame extends JFrame {
         CategoryCardPanel card = new CategoryCardPanel(categoryName);
         card.setPreferredSize(new Dimension(340, 112));
         card.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-
+        
         JLabel titleLabel = new JLabel("<html><body style='width: 195px;'>"
                 + categoryName + "</body></html>");
         titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));

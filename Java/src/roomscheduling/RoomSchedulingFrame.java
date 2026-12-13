@@ -23,7 +23,6 @@ public class RoomSchedulingFrame extends JFrame {
         JPanel mainPanel = new JPanel(new BorderLayout());
         mainPanel.setBackground(Color.WHITE);
 
-        // 1. Top Navigation Bar
         JPanel header = new JPanel(new BorderLayout(15, 0));
         header.setBackground(Color.WHITE);
         header.setBorder(new EmptyBorder(15, 24, 15, 24));
@@ -54,12 +53,10 @@ public class RoomSchedulingFrame extends JFrame {
         header.add(searchPanel, BorderLayout.CENTER);
         header.add(brand, BorderLayout.EAST);
 
-        // 2. Main Content Area
         JPanel contentPanel = new JPanel(new BorderLayout(0, 14));
         contentPanel.setBackground(Color.WHITE);
         contentPanel.setBorder(new EmptyBorder(8, 36, 24, 36));
 
-        // Top Banner: Title & Subtitle
         JPanel titlePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 4));
         titlePanel.setBackground(Color.WHITE);
 
@@ -81,12 +78,10 @@ public class RoomSchedulingFrame extends JFrame {
 
         titlePanel.add(textHeaderPanel);
 
-        // Split Panel: Form Card (Left) & Room Availability Card (Right)
         JPanel splitPanel = new JPanel(new GridBagLayout());
         splitPanel.setBackground(Color.WHITE);
         GridBagConstraints outerGbc = new GridBagConstraints();
 
-        // Left Card: Labels on Left, Fields on Right
         JPanel formCard = new JPanel(new GridBagLayout());
         formCard.setBackground(Color.WHITE);
         formCard.setBorder(BorderFactory.createCompoundBorder(
@@ -100,7 +95,6 @@ public class RoomSchedulingFrame extends JFrame {
 
         int row = 0;
 
-        // Row 0: Full Name / Student Name
         fgbc.gridx = 0;
         fgbc.gridy = row;
         fgbc.weightx = 0.0;
@@ -112,7 +106,6 @@ public class RoomSchedulingFrame extends JFrame {
         formCard.add(nameField, fgbc);
         row++;
 
-        // Row 1: Student ID / Contact Number
         fgbc.gridx = 0;
         fgbc.gridy = row;
         fgbc.weightx = 0.0;
@@ -124,7 +117,6 @@ public class RoomSchedulingFrame extends JFrame {
         formCard.add(idField, fgbc);
         row++;
 
-        // Row 2: Room Selection
         fgbc.gridx = 0;
         fgbc.gridy = row;
         fgbc.weightx = 0.0;
@@ -140,7 +132,6 @@ public class RoomSchedulingFrame extends JFrame {
         formCard.add(roomCombo, fgbc);
         row++;
 
-        // Row 3: Date (Day, Month, Year + visual date input box)
         fgbc.gridx = 0;
         fgbc.gridy = row;
         fgbc.weightx = 0.0;
@@ -179,7 +170,6 @@ public class RoomSchedulingFrame extends JFrame {
         formCard.add(dateRow, fgbc);
         row++;
 
-        // Row 4: Time Slot
         fgbc.gridx = 0;
         fgbc.gridy = row;
         fgbc.weightx = 0.0;
@@ -200,7 +190,6 @@ public class RoomSchedulingFrame extends JFrame {
         formCard.add(timeCombo, fgbc);
         row++;
 
-        // Row 5: Number of Attendees
         fgbc.gridx = 0;
         fgbc.gridy = row;
         fgbc.weightx = 0.0;
@@ -233,7 +222,6 @@ public class RoomSchedulingFrame extends JFrame {
         formCard.add(attendeesRow, fgbc);
         row++;
 
-        // Row 6: Purpose of Study / Equipment Needed
         fgbc.gridx = 0;
         fgbc.gridy = row;
         fgbc.weightx = 0.0;
@@ -257,7 +245,6 @@ public class RoomSchedulingFrame extends JFrame {
         formCard.add(purposeScroll, fgbc);
         row++;
 
-        // Row 7: Action Buttons (Cancel & Reserve Room)
         JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         buttonRow.setOpaque(false);
 
@@ -321,7 +308,6 @@ public class RoomSchedulingFrame extends JFrame {
         fgbc.fill = GridBagConstraints.HORIZONTAL;
         formCard.add(buttonRow, fgbc);
 
-        // Right Card: Room Availability & Rules
         JPanel infoCard = new JPanel();
         infoCard.setLayout(new BoxLayout(infoCard, BoxLayout.Y_AXIS));
         infoCard.setBackground(LIGHT_BLUE);
@@ -374,7 +360,6 @@ public class RoomSchedulingFrame extends JFrame {
         infoCard.add(divider);
         infoCard.add(availabilityLabel);
 
-        // Assemble Split Panel
         outerGbc.gridx = 0;
         outerGbc.gridy = 0;
         outerGbc.weightx = 0.72;
@@ -383,7 +368,7 @@ public class RoomSchedulingFrame extends JFrame {
         outerGbc.anchor = GridBagConstraints.NORTHWEST;
         outerGbc.insets = new Insets(0, 0, 0, 18);
         splitPanel.add(formCard, outerGbc);
-
+        
         outerGbc.gridx = 1;
         outerGbc.weightx = 0.28;
         outerGbc.fill = GridBagConstraints.HORIZONTAL;

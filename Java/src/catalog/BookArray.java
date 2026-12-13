@@ -1,4 +1,4 @@
-package dashboard;
+package catalog;
 
 public class BookArray {
     private Book[] items;

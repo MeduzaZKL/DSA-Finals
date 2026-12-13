@@ -3,6 +3,9 @@ package dashboard;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
+import catalog.Book;
+import catalog.BookArray;
+import catalog.BookHelper;
 import authentication.SignUpFrame;
 import roomscheduling.RoomSchedulingFrame;
 
@@ -19,6 +22,8 @@ public class MainDashboardFrame extends JFrame {
     private static final Color BLUE = new Color(0, 102, 153);
     private static final Color LIGHT_BLUE = new Color(235, 245, 250);
     private static final Color TEXT = new Color(42, 52, 60);
+
+    private final BookHelper bookHelper = new BookHelper();
 
     private JPanel page;
     private JPanel drawer;
@@ -64,11 +69,23 @@ public class MainDashboardFrame extends JFrame {
                 BorderFactory.createLineBorder(new Color(215, 222, 228), 1, true),
                 new EmptyBorder(9, 14, 9, 14)));
         searchField.setPreferredSize(new Dimension(360, 40));
-        searchField.setToolTipText("Search the library");
+        searchField.setToolTipText("Search books by title, author, or subject");
 
         JButton searchButton = new JButton("⌕");
         styleIconButton(searchButton);
         searchButton.setToolTipText("Search");
+
+        ActionListener searchAction = e -> {
+            String query = searchField.getText().trim();
+            if (query.isEmpty()) {
+                showMessage("Search Books", "Enter a book title, author, or subject to search.");
+            } else {
+                BookArray results = bookHelper.searchBooks(query);
+                showBooks("Search Results: " + query, results);
+            }
+        };
+        searchField.addActionListener(searchAction);
+        searchButton.addActionListener(searchAction);
 
         JPanel searchPanel = new JPanel(new BorderLayout(8, 0));
         searchPanel.setOpaque(false);
@@ -83,7 +100,6 @@ public class MainDashboardFrame extends JFrame {
         header.add(searchPanel, BorderLayout.CENTER);
         header.add(brand, BorderLayout.EAST);
 
-        // Scrollable dashboard content
         JPanel content = new JPanel();
         content.setBackground(Color.WHITE);
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
@@ -146,6 +162,40 @@ public class MainDashboardFrame extends JFrame {
         return root;
     }
 
+    private void showBooks(String title, BookArray books) {
+        if (books == null || books.isEmpty()) {
+            showMessage(title, "No matching books were found.");
+            return;
+        }
+
+        String[] columns = {"Title", "Author", "Subject", "Year", "ISBN"};
+        Object[][] rows = new Object[books.size()][columns.length];
+
+        for (int i = 0; i < books.size(); i++) {
+            Book book = books.get(i);
+            rows[i][0] = book.getTitle();
+            rows[i][1] = book.getAuthor();
+            rows[i][2] = book.getSubject();
+            rows[i][3] = book.getYear();
+            rows[i][4] = book.getIsbn();
+        }
+
+        JTable table = new JTable(rows, columns);
+        table.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        table.setRowHeight(25);
+        table.setFillsViewportHeight(true);
+        table.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+        table.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
+        table.setEnabled(false);
+
+        JScrollPane scrollPane = new JScrollPane(table);
+        scrollPane.setPreferredSize(new Dimension(760, Math.min(300, 55 + books.size() * 28)));
+
+        JOptionPane.showMessageDialog(
+                this, scrollPane, title + " — " + books.size() + " book(s)",
+                JOptionPane.INFORMATION_MESSAGE);
+    }
+
     private void reserveActionPerformed(java.awt.event.ActionEvent evt) {
         closeMenu();
         roomscheduling.RoomSchedulingFrame room = new roomscheduling.RoomSchedulingFrame();
@@ -160,7 +210,7 @@ public class MainDashboardFrame extends JFrame {
 
         this.dispose();
     }
-
+    
     private JLabel sectionTitle(String text) {
         JLabel label = new JLabel(text);
         label.setFont(new Font("Segoe UI", Font.BOLD, 28));

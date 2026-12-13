@@ -1,4 +1,4 @@
-package dashboard;
+package catalog;
 
 public class Book {
     private final String title;
@@ -21,7 +21,6 @@ public class Book {
     public int getYear() { return year; }
     public String getIsbn() { return isbn; }
 
-    @Override
     public String toString() {
         return title + " — " + author + " (" + year + ")";
     }
