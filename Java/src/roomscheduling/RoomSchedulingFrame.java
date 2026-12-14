@@ -1,8 +1,9 @@
 package roomscheduling;
 
+import java.awt.*;
+import java.io.IOException;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import java.awt.*;
 
 public class RoomSchedulingFrame extends JFrame {
 
@@ -283,19 +284,57 @@ public class RoomSchedulingFrame extends JFrame {
                 return;
             }
 
+            String reservationDate = dayCombo.getSelectedItem() + " "
+                    + monthCombo.getSelectedItem() + " " + yearCombo.getSelectedItem();
+            String room = (String) roomCombo.getSelectedItem();
+            String timeSlot = (String) timeCombo.getSelectedItem();
+            String attendees = (String) attendeeDropdown.getSelectedItem();
+            String purpose = purposeArea.getText().trim();
+            String confirmation = "Please confirm your room reservation request:\n\n"
+                    + "Name: " + studentName + "\n"
+                    + "Student ID / Contact: " + studentId + "\n"
+                    + "Room: " + room + "\n"
+                    + "Date: " + reservationDate + "\n"
+                    + "Time: " + timeSlot + "\n"
+                    + "Attendees: " + attendees + "\n"
+                    + "Purpose / Equipment: " + (purpose.isEmpty() ? "Not specified" : purpose)
+                    + "\n\nSubmit this request for admin approval?";
+            int choice = JOptionPane.showConfirmDialog(
+                    this,
+                    confirmation,
+                    "Confirm Room Reservation",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE);
+            if (choice != JOptionPane.YES_OPTION) {
+                return;
+            }
+
+            RoomScheduleManager scheduleManager;
+            try {
+                scheduleManager = RoomScheduleManager.getInstance();
+                scheduleManager.submitRequest(
+                        studentName, studentId, room, reservationDate, timeSlot, attendees, purpose);
+            } catch (IllegalArgumentException ex) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        ex.getMessage(),
+                        "Invalid Details",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            } catch (IOException ex) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Unable to save the room reservation request: " + ex.getMessage(),
+                        "Database Error",
+                        JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
             JOptionPane.showMessageDialog(
                     this,
-                    "Room reservation request ready (no array/queue connected yet).\n\n"
-                            + "Student: " + studentName + "\n"
-                            + "ID / Contact: " + studentId + "\n"
-                            + "Room: " + roomCombo.getSelectedItem() + "\n"
-                            + "Date: " + dayCombo.getSelectedItem() + " " + monthCombo.getSelectedItem() + " " + yearCombo.getSelectedItem() + "\n"
-                            + "Time Slot: " + timeCombo.getSelectedItem() + "\n"
-                            + "Attendees: " + attendeeDropdown.getSelectedItem() + "\n"
-                            + "Purpose / Equipment: " + purposeArea.getText().trim(),
-                    "Reservation Form Preview",
-                    JOptionPane.INFORMATION_MESSAGE
-            );
+                    "Your room reservation request has been saved and is waiting for admin approval.",
+                    "Request Submitted",
+                    JOptionPane.INFORMATION_MESSAGE);
         });
 
         buttonRow.add(cancelButton);
@@ -329,7 +368,7 @@ public class RoomSchedulingFrame extends JFrame {
         ruleHeader.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         String rulesText = "• Max 2 hours per session\n"
-                + "• Minimum 2 students for group rooms\n"
+                + "• Minimum 3 students for group rooms\n"
                 + "• Maintain library quiet zone decorum\n"
                 + "• Walk-ins held for 15 minutes max";
         JTextArea rulesArea = new JTextArea(rulesText);
