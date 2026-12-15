@@ -397,7 +397,9 @@ public class MainDashboardFrame extends JFrame {
             closeMenu();
             showMessage("Borrow a Book", "Book borrowing page will be connected here.");
         });
+        
         reserve.addActionListener(this::reserveActionPerformed);
+        
         customer.addActionListener(e -> {
             closeMenu();
             showMessage("Customer Service", "Customer service page will be connected here.");
