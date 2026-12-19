@@ -32,4 +32,4 @@ Java/
       RoomSchedulingFrame.java
 ``` 
 
-Mag Install kayo JDK 25 (or newer).
+Install JDK 25 (or newer).
