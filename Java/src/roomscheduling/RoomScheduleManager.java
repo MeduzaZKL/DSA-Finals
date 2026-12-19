@@ -8,9 +8,11 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayDeque;
+import java.util.Queue;
 
 public final class RoomScheduleManager {
-    private static final DateTimeFormatter REQUESTED_AT_FORMAT =
+    private static final DateTimeFormatter TIMESTAMP_FORMAT =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss XXX");
 
     private static RoomScheduleManager instance;
@@ -20,8 +22,8 @@ public final class RoomScheduleManager {
     private int reservationCount;
     private RoomReservation[] pendingRequests = new RoomReservation[8];
     private int pendingCount;
-    private RoomReservation[] approvedQueue = new RoomReservation[8];
-    private int approvedCount;
+    private final Queue<RoomReservation> decisionQueue = new ArrayDeque<>();
+    private final Queue<RoomReservation> approvedQueue = new ArrayDeque<>();
     private long nextId = 1;
 
     public static RoomScheduleManager getInstance() throws IOException {
@@ -83,7 +85,7 @@ public final class RoomScheduleManager {
 
         RoomReservation reservation = new RoomReservation(
                 nextId, studentName, studentId, room, date, timeSlot, attendees,
-                purpose, "PENDING", OffsetDateTime.now().format(REQUESTED_AT_FORMAT));
+                purpose, "PENDING", OffsetDateTime.now().format(TIMESTAMP_FORMAT), "");
 
         RoomReservation[] updatedReservations = copyAndGrow(reservations, reservationCount + 1);
         updatedReservations[reservationCount] = reservation;
@@ -101,25 +103,48 @@ public final class RoomScheduleManager {
     }
 
     public RoomReservation[] getApprovedQueue() {
-        return copyItems(approvedQueue, approvedCount);
+        return approvedQueue.toArray(new RoomReservation[0]);
     }
 
-    public RoomReservation approvePendingRequest(int pendingIndex) throws IOException {
-        if (pendingIndex < 0 || pendingIndex >= pendingCount) {
-            throw new IndexOutOfBoundsException("Pending request index: " + pendingIndex);
+    public RoomReservation approveNextPendingRequest() throws IOException {
+        RoomReservation pending = decisionQueue.peek();
+        if (pending == null) {
+            throw new IllegalStateException("There are no pending room reservation requests.");
         }
 
-        RoomReservation pending = pendingRequests[pendingIndex];
-        RoomReservation approved = pending.withStatus("APPROVED");
+        RoomReservation approved = pending.withStatus("APPROVED",
+                OffsetDateTime.now().format(TIMESTAMP_FORMAT));
         RoomReservation[] updatedReservations = copyItems(reservations, reservationCount);
         int reservationIndex = findReservationIndex(pending.getId());
-        updatedReservations[reservationIndex] = approved;
+        for (int i = reservationIndex; i < reservationCount - 1; i++) {
+            updatedReservations[i] = updatedReservations[i + 1];
+        }
+        updatedReservations[reservationCount - 1] = approved;
         saveReservations(updatedReservations, reservationCount);
 
         reservations = updatedReservations;
-        removePendingRequest(pendingIndex);
+        decisionQueue.remove();
+        removePendingRequest(pending.getId());
         addApprovedReservation(approved);
         return approved;
+    }
+
+    public RoomReservation rejectNextPendingRequest() throws IOException {
+        RoomReservation pending = decisionQueue.peek();
+        if (pending == null) {
+            throw new IllegalStateException("There are no pending room reservation requests.");
+        }
+
+        RoomReservation rejected = pending.withStatus("REJECTED", "");
+        RoomReservation[] updatedReservations = copyItems(reservations, reservationCount);
+        int reservationIndex = findReservationIndex(pending.getId());
+        updatedReservations[reservationIndex] = rejected;
+        saveReservations(updatedReservations, reservationCount);
+
+        reservations = updatedReservations;
+        decisionQueue.remove();
+        removePendingRequest(pending.getId());
+        return rejected;
     }
 
     private void loadReservations() throws IOException {
@@ -142,14 +167,15 @@ public final class RoomScheduleManager {
                     long id = Long.parseLong(fields[0]);
                     RoomReservation reservation = new RoomReservation(
                             id, fields[1], fields[2], fields[3], fields[4], fields[5],
-                            fields[6], fields[7], fields[8], fields[9]);
+                            fields[6], fields[7], fields[8], fields[9],
+                            fields.length > 10 ? fields[10] : "");
                     addReservation(reservation);
                     nextId = Math.max(nextId, id + 1);
                     if ("PENDING".equals(reservation.getStatus())) {
                         addPendingRequest(reservation);
                     } else if ("APPROVED".equals(reservation.getStatus())) {
                         addApprovedReservation(reservation);
-                    } else {
+                    } else if (!"REJECTED".equals(reservation.getStatus())) {
                         throw new IOException("Unknown reservation status at line " + lineNumber
                                 + ": " + reservation.getStatus());
                     }
@@ -162,7 +188,7 @@ public final class RoomScheduleManager {
 
     private void saveReservations(RoomReservation[] rows, int count) throws IOException {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(databaseFile, false))) {
-            writer.write("# id,studentName,studentId,room,date,timeSlot,attendees,purpose,status,requestedAt");
+            writer.write("# id,studentName,studentId,room,date,timeSlot,attendees,purpose,status,requestedAt,approvedAt");
             writer.newLine();
             for (int i = 0; i < count; i++) {
                 RoomReservation reservation = rows[i];
@@ -175,7 +201,8 @@ public final class RoomScheduleManager {
                         + reservation.getAttendees() + ","
                         + reservation.getPurpose() + ","
                         + reservation.getStatus() + ","
-                        + reservation.getRequestedAt());
+                        + reservation.getRequestedAt() + ","
+                        + reservation.getApprovedAt());
                 writer.newLine();
             }
         }
@@ -202,9 +229,21 @@ public final class RoomScheduleManager {
             pendingRequests = copyAndGrow(pendingRequests, pendingRequests.length * 2);
         }
         pendingRequests[pendingCount++] = reservation;
+        decisionQueue.offer(reservation);
     }
 
-    private void removePendingRequest(int index) {
+    private void removePendingRequest(long reservationId) {
+        int index = -1;
+        for (int i = 0; i < pendingCount; i++) {
+            if (pendingRequests[i].getId() == reservationId) {
+                index = i;
+                break;
+            }
+        }
+        if (index < 0) {
+            throw new IllegalStateException("Pending reservation not found: " + reservationId);
+        }
+
         for (int i = index; i < pendingCount - 1; i++) {
             pendingRequests[i] = pendingRequests[i + 1];
         }
@@ -212,10 +251,7 @@ public final class RoomScheduleManager {
     }
 
     private void addApprovedReservation(RoomReservation reservation) {
-        if (approvedCount == approvedQueue.length) {
-            approvedQueue = copyAndGrow(approvedQueue, approvedQueue.length * 2);
-        }
-        approvedQueue[approvedCount++] = reservation;
+        approvedQueue.offer(reservation);
     }
 
     private static RoomReservation[] copyItems(RoomReservation[] items, int count) {

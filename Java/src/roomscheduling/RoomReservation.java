@@ -11,10 +11,11 @@ public final class RoomReservation {
     private final String purpose;
     private final String status;
     private final String requestedAt;
+    private final String approvedAt;
 
     RoomReservation(long id, String studentName, String studentId, String room,
             String date, String timeSlot, String attendees, String purpose,
-            String status, String requestedAt) {
+            String status, String requestedAt, String approvedAt) {
         this.id = id;
         this.studentName = studentName;
         this.studentId = studentId;
@@ -25,6 +26,7 @@ public final class RoomReservation {
         this.purpose = purpose;
         this.status = status;
         this.requestedAt = requestedAt;
+        this.approvedAt = approvedAt;
     }
 
     public long getId() {
@@ -67,8 +69,12 @@ public final class RoomReservation {
         return requestedAt;
     }
 
-    RoomReservation withStatus(String newStatus) {
+    public String getApprovedAt() {
+        return approvedAt;
+    }
+
+    RoomReservation withStatus(String newStatus, String newApprovedAt) {
         return new RoomReservation(id, studentName, studentId, room, date,
-                timeSlot, attendees, purpose, newStatus, requestedAt);
+                timeSlot, attendees, purpose, newStatus, requestedAt, newApprovedAt);
     }
 }
