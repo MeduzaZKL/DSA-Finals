@@ -8,6 +8,7 @@ import catalog.BookArray;
 import catalog.BookHelper;
 import authentication.SignUpFrame;
 import roomscheduling.RoomSchedulingFrame;
+import BorrowBook.BorrowBookFrame;
 
 import java.awt.*;
 import java.awt.event.*;
@@ -116,15 +117,23 @@ public class MainDashboardFrame extends JFrame {
 
         content.add(sectionTitle("Features"));
         content.add(Box.createVerticalStrut(16));
+        
+        // Feature 1: Connected to BooksFrame
         content.add(featureCard("▣", "Book Borrowing",
-                "Browse available books and submit a borrowing request.", null));
+                "Browse available books and submit a borrowing request.",
+                this::borrowCardActionPerformed));
         content.add(Box.createVerticalStrut(12));
+        
+        // Feature 2: Connected to RoomSchedulingFrame
         content.add(featureCard("▦", "Scheduling",
                 "Reserve a study room for your individual or group study sessions.",
                 this::schedulingCardActionPerformed));
         content.add(Box.createVerticalStrut(12));
+        
+        // Feature 3: Informational dialog or placeholder
         content.add(featureCard("▶", "Access E-learning Materials",
-                "Explore digital learning materials and other academic resources.", null));
+                "Explore digital learning materials and other academic resources.",
+                e -> showMessage("E-learning Materials", "E-learning portal and digital resources will be connected here.")));
         content.add(Box.createVerticalStrut(35));
 
         JPanel contact = new JPanel();
@@ -196,18 +205,22 @@ public class MainDashboardFrame extends JFrame {
                 JOptionPane.INFORMATION_MESSAGE);
     }
 
+    private void borrowCardActionPerformed(java.awt.event.ActionEvent evt) {
+        BooksFrame booksFrame = new BooksFrame();
+        booksFrame.setVisible(true);
+        this.dispose();
+    }
+
     private void reserveActionPerformed(java.awt.event.ActionEvent evt) {
         closeMenu();
         roomscheduling.RoomSchedulingFrame room = new roomscheduling.RoomSchedulingFrame();
         room.setVisible(true);
-
         this.dispose();
     }
 
     private void schedulingCardActionPerformed(java.awt.event.ActionEvent evt) {
-    	roomscheduling.RoomSchedulingFrame room = new roomscheduling.RoomSchedulingFrame();
+        roomscheduling.RoomSchedulingFrame room = new roomscheduling.RoomSchedulingFrame();
         room.setVisible(true);
-
         this.dispose();
     }
     
@@ -395,7 +408,9 @@ public class MainDashboardFrame extends JFrame {
 
         borrow.addActionListener(e -> {
             closeMenu();
-            showMessage("Borrow a Book", "Book borrowing page will be connected here.");
+            BorrowBook.BorrowBookFrame borrowFrame = new BorrowBook.BorrowBookFrame();
+            borrowFrame.setVisible(true);
+            this.dispose();
         });
         
         reserve.addActionListener(this::reserveActionPerformed);
@@ -425,9 +440,9 @@ public class MainDashboardFrame extends JFrame {
             showMessage("What's New", "Updates and announcements will appear here.");
         });
         books.addActionListener(e -> {
+            closeMenu();
             BooksFrame book = new BooksFrame();
             book.setVisible(true);
-
             this.dispose();
         });
 
