@@ -15,8 +15,7 @@ import roomscheduling.RoomScheduleManager;
 
 import BorrowBook.BorrowManager;
 import BorrowBook.BorrowRecord;
-import java.util.LinkedList;
-import java.util.Queue;
+import datastructures.Queue;
 
 public class AdminDashboardFrame extends JFrame {
 	
@@ -43,7 +42,7 @@ public class AdminDashboardFrame extends JFrame {
     private DefaultTableModel approvedRoomRequestsModel;
 
     private final BorrowManager borrowManager = new BorrowManager();
-    private Queue<BorrowRecord> borrowQueue = new LinkedList<>();
+    private Queue<BorrowRecord> borrowQueue = new Queue<>();
     private JLabel pendingValue;
     private JLabel queueCountValue;
     private JTable requestsTable;
@@ -92,11 +91,8 @@ public class AdminDashboardFrame extends JFrame {
         contentPanel.setOpaque(false);
         contentPanel.add(buildOverviewPage(), "overview");
         contentPanel.add(buildInventoryPage(), "inventory");
-<<<<<<< HEAD
         contentPanel.add(buildRequestsPage(), "requests");
-=======
         contentPanel.add(buildRoomSchedulingPage(), "rooms");
->>>>>>> 5133a690d3103546cab1b838521babe072cec0d4
 
         root.add(header, BorderLayout.NORTH);
         root.add(sidebar, BorderLayout.WEST);
@@ -183,15 +179,10 @@ public class AdminDashboardFrame extends JFrame {
         stats.setOpaque(false);
         totalBooksValue = new JLabel("0");
         stats.add(statCard("Total Book Titles", totalBooksValue, "Registered in system"));
-<<<<<<< HEAD
         pendingValue = new JLabel("0");
         stats.add(statCard("Pending Borrow Requests", pendingValue, "Waiting for approval"));
-        stats.add(statCard("Study Room Requests", new JLabel("—"), "Not connected yet"));
-=======
-        stats.add(statCard("Pending Borrow Requests", new JLabel("—"), "Not connected yet"));
         pendingRoomRequestsValue = new JLabel("0");
         stats.add(statCard("Study Room Requests", pendingRoomRequestsValue, "Pending admin approval"));
->>>>>>> 5133a690d3103546cab1b838521babe072cec0d4
         stats.setMaximumSize(new Dimension(Integer.MAX_VALUE, 135));
         stats.setPreferredSize(new Dimension(900, 135));
 
@@ -632,9 +623,10 @@ public class AdminDashboardFrame extends JFrame {
 
     if (requestsModel != null) {
         requestsModel.setRowCount(0);
-        int position = 1;
-        for (BorrowRecord r : borrowQueue) {
-            requestsModel.addRow(new Object[]{position++, r.getRecordId(),
+        BorrowRecord[] pending = borrowQueue.toArray(new BorrowRecord[borrowQueue.size()]);
+        for (int i = 0; i < pending.length; i++) {
+            BorrowRecord r = pending[i];
+            requestsModel.addRow(new Object[]{i + 1, r.getRecordId(),
                     r.getStudentNumber(), r.getFullName(), r.getBookId(),
                     r.getBookTitle(), r.getBorrowDate(), r.getReturnDate()});
         }
@@ -642,7 +634,7 @@ public class AdminDashboardFrame extends JFrame {
     }
     if (queueCountValue != null) queueCountValue.setText(borrowQueue.size() + " pending");
     if (pendingValue != null) pendingValue.setText(String.valueOf(borrowQueue.size()));
-    }
+}
 
     private void processFrontRequest(boolean accept) {
     BorrowRecord front = borrowQueue.peek();
@@ -659,27 +651,22 @@ public class AdminDashboardFrame extends JFrame {
             "Confirm " + action, JOptionPane.YES_NO_OPTION);
     if (confirm != JOptionPane.YES_OPTION) return;
 
-    borrowQueue.poll(); // remove from the front of the queue
+    borrowQueue.dequeue();
     borrowManager.updateStatus(front.getRecordId(), accept ? "APPROVED" : "REJECTED");
     refreshRequests();
     }
 
     private void showOverview() {
-<<<<<<< HEAD
     contentLayout.show(contentPanel, "overview");
     refreshBookTable();
     refreshRequests();
+    refreshRoomRequests();
     }
 
     private void showRequests() {
     contentLayout.show(contentPanel, "requests");
     refreshRequests();
-=======
-        contentLayout.show(contentPanel, "overview");
-        refreshBookTable();
-        refreshRoomRequests();
->>>>>>> 5133a690d3103546cab1b838521babe072cec0d4
-    }
+}
 
     private void showInventory() {
         contentLayout.show(contentPanel, "inventory");
