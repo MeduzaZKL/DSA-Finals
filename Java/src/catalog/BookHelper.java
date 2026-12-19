@@ -2,11 +2,14 @@ package catalog;
 
 public class BookHelper {
 
-    private final BookTree catalog;
+    private static final BookTree catalog = new BookTree();
+    private static boolean initialized;
 
     public BookHelper() {
-        catalog = new BookTree();
-        SampleBooks();
+        if (!initialized) {
+            SampleBooks();
+            initialized = true;
+        }
     }
 
     // Loads sample books into the catalog

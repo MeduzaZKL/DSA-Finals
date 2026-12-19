@@ -1,10 +1,5 @@
 package BorrowBook;
 
-/**
- *
- * @author Franzen Tabernilla
- */
-
 public class BorrowRecord {
     private final String recordId, studentNumber, fullName, phone,
             bookId, bookTitle, borrowDate, returnDate;

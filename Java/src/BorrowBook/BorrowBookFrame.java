@@ -2,46 +2,52 @@ package BorrowBook;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
 import java.time.LocalDate;
 import java.time.Month;
 import java.time.YearMonth;
 import java.time.format.TextStyle;
 import java.util.Locale;
+import catalog.Book;
+import catalog.BookArray;
+import catalog.BookHelper;
+import dashboard.AppNavigator;
+import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
-import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSeparator;
+import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
-import javax.swing.border.CompoundBorder;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
-import javax.swing.border.LineBorder;
-import javax.swing.JOptionPane;
 
-/**
- *
- * @author Rain Cielo
- */
 public class BorrowBookFrame extends JFrame {
 
-    private static final Color TEXT_DARK = new Color(26, 32, 44);
-    private static final Color TEXT_MUTED = new Color(100, 116, 139);
-    private static final Color LINE = new Color(229, 231, 235);
-    private static final Color PRIMARY = new Color(11, 106, 156);
+    // Palette matching MainDashboardFrame & RoomSchedulingFrame
+    private static final Color NAVY = new Color(0, 78, 116);
+    private static final Color BLUE = new Color(0, 102, 153);
+    private static final Color LIGHT_BLUE = new Color(235, 245, 250);
+    private static final Color TEXT = new Color(42, 52, 60);
+    private static final Color TEXT_MUTED = new Color(105, 115, 123);
+    private static final Color BORDER_COLOR = new Color(215, 222, 228);
 
     private static final String FONT = "Segoe UI";
 
@@ -49,291 +55,356 @@ public class BorrowBookFrame extends JFrame {
     private JComboBox<String> borrowDay, borrowMonth, borrowYear;
     private JComboBox<String> returnDay, returnMonth, returnYear;
     private JButton submitButton, cancelButton;
+    private JTextField catalogSearchField;
+    private final BookHelper bookHelper = new BookHelper();
     private final BorrowManager manager = new BorrowManager();
 
     public BorrowBookFrame() {
         setTitle("UbianHub - Borrow Book");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setSize(AppNavigator.WINDOW_WIDTH, AppNavigator.WINDOW_HEIGHT);
+        setMinimumSize(new Dimension(900, 660));
+        setLocationRelativeTo(null);
 
         buildUI();
         initDates();
-
-        setSize(1200, 880);
-        setMinimumSize(new Dimension(900, 600));
-        setLocationRelativeTo(null);
     }
-
 
     private void buildUI() {
-        // Outer margins (same left/top spacing as the original design)
-        JPanel root = new JPanel(new BorderLayout(0, 14));
-        root.setBackground(Color.WHITE);
-        root.setBorder(new EmptyBorder(90, 50, 40, 30));
+        JPanel mainPanel = new JPanel(new BorderLayout());
+        mainPanel.setBackground(Color.WHITE);
 
-        root.add(buildHeader(), BorderLayout.NORTH);
+        JPanel header = new JPanel(new BorderLayout(15, 0));
+        header.setBackground(Color.WHITE);
+        header.setBorder(new EmptyBorder(15, 24, 15, 24));
 
-        JPanel center = new JPanel(new GridBagLayout());
-        center.setOpaque(false);
-        GridBagConstraints c = new GridBagConstraints();
+        JButton backButton = new JButton("←");
+        styleIconButton(backButton);
+        backButton.setToolTipText("Back to Main Dashboard");
+        backButton.addActionListener(e -> AppNavigator.home(this));
 
-        c.gridx = 0;
-        c.gridy = 0;
-        c.weightx = 0.82;
-        c.weighty = 1;
-        c.fill = GridBagConstraints.BOTH;
-        c.insets = new Insets(0, 0, 0, 30);
-        center.add(buildFormPanel(), c);
+        catalogSearchField = createBlankTextField();
+        catalogSearchField.setPreferredSize(new Dimension(360, 40));
+        catalogSearchField.setToolTipText("Search by book title, author, subject, or ISBN");
+        catalogSearchField.addActionListener(e -> searchCatalog());
 
-        c.gridx = 1;
-        c.weightx = 0.18;
-        c.weighty = 1;
-        c.fill = GridBagConstraints.HORIZONTAL;
-        c.anchor = GridBagConstraints.NORTH;
-        c.insets = new Insets(0, 0, 0, 0);
-        center.add(buildInfoPanel(), c);
+        JButton searchButton = new JButton("⌕");
+        styleIconButton(searchButton);
+        searchButton.setToolTipText("Search");
+        searchButton.addActionListener(e -> searchCatalog());
 
-        root.add(center, BorderLayout.CENTER);
+        JPanel searchPanel = new JPanel(new BorderLayout(8, 0));
+        searchPanel.setOpaque(false);
+        searchPanel.add(catalogSearchField, BorderLayout.CENTER);
+        searchPanel.add(searchButton, BorderLayout.EAST);
 
-        JScrollPane scroll = new JScrollPane(root);
-        scroll.setBorder(null);
-        scroll.getVerticalScrollBar().setUnitIncrement(16);
-        scroll.getHorizontalScrollBar().setUnitIncrement(16);
-        getContentPane().setBackground(Color.WHITE);
-        getContentPane().add(scroll, BorderLayout.CENTER);
+        JLabel brand = new JLabel("UbianHub");
+        brand.setFont(new Font(FONT, Font.BOLD, 16));
+        brand.setForeground(NAVY);
+
+        header.add(backButton, BorderLayout.WEST);
+        header.add(searchPanel, BorderLayout.CENTER);
+        header.add(brand, BorderLayout.EAST);
+
+        JPanel contentPanel = new JPanel(new BorderLayout(0, 14));
+        contentPanel.setBackground(Color.WHITE);
+        contentPanel.setBorder(new EmptyBorder(8, 36, 24, 36));
+
+        JPanel titlePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 4));
+        titlePanel.setBackground(Color.WHITE);
+
+        JPanel textHeaderPanel = new JPanel();
+        textHeaderPanel.setLayout(new BoxLayout(textHeaderPanel, BoxLayout.Y_AXIS));
+        textHeaderPanel.setOpaque(false);
+
+        JLabel titleLabel = new JLabel("Borrow a Book");
+        titleLabel.setFont(new Font(FONT, Font.BOLD, 24));
+        titleLabel.setForeground(TEXT);
+
+        JLabel subtitleLabel = new JLabel("Find and request physical copy of book.");
+        subtitleLabel.setFont(new Font(FONT, Font.PLAIN, 14));
+        subtitleLabel.setForeground(TEXT_MUTED);
+
+        textHeaderPanel.add(titleLabel);
+        textHeaderPanel.add(Box.createVerticalStrut(2));
+        textHeaderPanel.add(subtitleLabel);
+
+        titlePanel.add(textHeaderPanel);
+
+        JPanel splitPanel = new JPanel(new GridBagLayout());
+        splitPanel.setBackground(Color.WHITE);
+        GridBagConstraints outerGbc = new GridBagConstraints();
+
+        outerGbc.gridx = 0;
+        outerGbc.gridy = 0;
+        outerGbc.weightx = 0.72;
+        outerGbc.weighty = 1.0;
+        outerGbc.fill = GridBagConstraints.BOTH;
+        outerGbc.anchor = GridBagConstraints.NORTHWEST;
+        outerGbc.insets = new Insets(0, 0, 0, 18);
+        splitPanel.add(buildFormCard(), outerGbc);
+
+        outerGbc.gridx = 1;
+        outerGbc.weightx = 0.28;
+        outerGbc.fill = GridBagConstraints.HORIZONTAL;
+        outerGbc.insets = new Insets(0, 0, 0, 0);
+        splitPanel.add(buildInfoCard(), outerGbc);
+
+        contentPanel.add(titlePanel, BorderLayout.NORTH);
+        contentPanel.add(splitPanel, BorderLayout.CENTER);
+
+        JScrollPane scrollPane = new JScrollPane(contentPanel);
+        scrollPane.setBorder(null);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(18);
+        scrollPane.getViewport().setBackground(Color.WHITE);
+
+        mainPanel.add(header, BorderLayout.NORTH);
+        mainPanel.add(scrollPane, BorderLayout.CENTER);
+
+        setContentPane(mainPanel);
     }
 
-    private JPanel buildHeader() {
-        JPanel header = new JPanel();
-        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
-        header.setOpaque(false);
+    private JPanel buildFormCard() {
+        JPanel formCard = new JPanel(new GridBagLayout());
+        formCard.setBackground(Color.WHITE);
+        formCard.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER_COLOR, 1, true),
+                new EmptyBorder(24, 24, 22, 24)));
 
-        JLabel title = new JLabel("Borrow a Book");
-        title.setFont(new Font(FONT, Font.BOLD, 24));
-        title.setForeground(TEXT_DARK);
-        title.setAlignmentX(LEFT_ALIGNMENT);
+        GridBagConstraints fgbc = new GridBagConstraints();
+        fgbc.insets = new Insets(0, 0, 14, 16);
+        fgbc.anchor = GridBagConstraints.WEST;
+        fgbc.fill = GridBagConstraints.HORIZONTAL;
 
-        JLabel subtitle = new JLabel("Find and request physical copy of book.");
-        subtitle.setFont(new Font(FONT, Font.PLAIN, 14));
-        subtitle.setForeground(TEXT_MUTED);
-        subtitle.setAlignmentX(LEFT_ALIGNMENT);
+        nameField = createBlankTextField();
+        studentNumField = createBlankTextField();
+        phoneField = createBlankTextField();
+        bookTitleField = createBlankTextField();
+        bookIdField = createBlankTextField();
 
-        header.add(title);
-        header.add(Box.createVerticalStrut(4));
-        header.add(subtitle);
-        return header;
-    }
-
-    private JPanel buildFormPanel() {
-        JPanel form = new JPanel(new GridBagLayout());
-        form.setBackground(Color.WHITE);
-        form.setBorder(new CompoundBorder(new LineBorder(LINE), new EmptyBorder(55, 38, 25, 50)));
-
-        nameField = createField();
-        studentNumField = createField();
-        phoneField = createField();
-        bookTitleField = createField();
-        bookIdField = createField();
-
-        borrowDay = createCombo(new String[0], 56);
-        borrowMonth = createCombo(monthNames(), 115);
-        borrowYear = createCombo(yearNames(), 72);
-        returnDay = createCombo(new String[0], 56);
-        returnMonth = createCombo(monthNames(), 115);
-        returnYear = createCombo(yearNames(), 72);
+        borrowDay = createComboBox(new String[0], 64);
+        borrowMonth = createComboBox(monthNames(), 125);
+        borrowYear = createComboBox(yearNames(), 82);
+        returnDay = createComboBox(new String[0], 64);
+        returnMonth = createComboBox(monthNames(), 125);
+        returnYear = createComboBox(yearNames(), 82);
 
         int row = 0;
-        addRow(form, row++, "Full Name:", nameField, 6);
-        addRow(form, row++, "Student Number:", studentNumField, 6);
-        addRow(form, row++, "Phone Number:", phoneField, 6);
-        addRow(form, row++, "Book Title:", bookTitleField, 6);
-        addRow(form, row++, "Book ID:", bookIdField, 6);
-        addRow(form, row++, "Borrow Date:", datePanel(borrowDay, borrowMonth, borrowYear), 14);
-        addRow(form, row++, "Return Date:", datePanel(returnDay, returnMonth, returnYear), 14);
 
-        // Buttons: right-aligned, directly under the last row
+        fgbc.gridx = 0;
+        fgbc.gridy = row;
+        fgbc.weightx = 0.0;
+        formCard.add(createRowLabel("Full Name:"), fgbc);
+        fgbc.gridx = 1;
+        fgbc.weightx = 1.0;
+        formCard.add(nameField, fgbc);
+        row++;
+
+        fgbc.gridx = 0;
+        fgbc.gridy = row;
+        fgbc.weightx = 0.0;
+        formCard.add(createRowLabel("Student Number:"), fgbc);
+        fgbc.gridx = 1;
+        fgbc.weightx = 1.0;
+        formCard.add(studentNumField, fgbc);
+        row++;
+
+        fgbc.gridx = 0;
+        fgbc.gridy = row;
+        fgbc.weightx = 0.0;
+        formCard.add(createRowLabel("Phone Number:"), fgbc);
+        fgbc.gridx = 1;
+        fgbc.weightx = 1.0;
+        formCard.add(phoneField, fgbc);
+        row++;
+
+        fgbc.gridx = 0;
+        fgbc.gridy = row;
+        fgbc.weightx = 0.0;
+        formCard.add(createRowLabel("Book Title:"), fgbc);
+        fgbc.gridx = 1;
+        fgbc.weightx = 1.0;
+        formCard.add(bookTitleField, fgbc);
+        row++;
+
+        fgbc.gridx = 0;
+        fgbc.gridy = row;
+        fgbc.weightx = 0.0;
+        formCard.add(createRowLabel("Book ID:"), fgbc);
+        fgbc.gridx = 1;
+        fgbc.weightx = 1.0;
+        formCard.add(bookIdField, fgbc);
+        row++;
+
+        fgbc.gridx = 0;
+        fgbc.gridy = row;
+        fgbc.weightx = 0.0;
+        formCard.add(createRowLabel("Borrow Date:"), fgbc);
+        fgbc.gridx = 1;
+        fgbc.weightx = 1.0;
+        formCard.add(datePanel(borrowDay, borrowMonth, borrowYear), fgbc);
+        row++;
+
+        fgbc.gridx = 0;
+        fgbc.gridy = row;
+        fgbc.weightx = 0.0;
+        formCard.add(createRowLabel("Return Date:"), fgbc);
+        fgbc.gridx = 1;
+        fgbc.weightx = 1.0;
+        formCard.add(datePanel(returnDay, returnMonth, returnYear), fgbc);
+        row++;
+
+        JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        buttonRow.setOpaque(false);
+
         cancelButton = new JButton("Cancel");
         cancelButton.setFont(new Font(FONT, Font.BOLD, 14));
-        cancelButton.setForeground(TEXT_DARK);
+        cancelButton.setForeground(TEXT);
         cancelButton.setBackground(Color.WHITE);
-        cancelButton.setBorder(new CompoundBorder(new LineBorder(new Color(199, 205, 212)),
-                new EmptyBorder(10, 24, 10, 24)));
+        cancelButton.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER_COLOR, 1, true),
+                new EmptyBorder(8, 18, 8, 18)));
         cancelButton.setFocusPainted(false);
+        cancelButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         cancelButton.addActionListener(e -> dispose());
 
         submitButton = new JButton("Submit Request");
         submitButton.setFont(new Font(FONT, Font.BOLD, 14));
         submitButton.setForeground(Color.WHITE);
-        submitButton.setBackground(PRIMARY);
-        submitButton.setBorder(new EmptyBorder(11, 24, 11, 24));
+        submitButton.setBackground(BLUE);
+        submitButton.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(NAVY, 1, true),
+                new EmptyBorder(8, 20, 8, 20)));
         submitButton.setFocusPainted(false);
+        submitButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         submitButton.addActionListener(this::submitActionPerformed);
 
-        JPanel buttons = new JPanel();
-        buttons.setLayout(new BoxLayout(buttons, BoxLayout.X_AXIS));
-        buttons.setOpaque(false);
-        buttons.add(cancelButton);
-        buttons.add(Box.createHorizontalStrut(38));
-        buttons.add(submitButton);
+        buttonRow.add(cancelButton);
+        buttonRow.add(submitButton);
 
-        GridBagConstraints c = new GridBagConstraints();
-        c.gridx = 0;
-        c.gridy = row++;
-        c.gridwidth = 2;
-        c.anchor = GridBagConstraints.EAST;
-        c.insets = new Insets(28, 0, 0, 0);
-        form.add(buttons, c);
+        fgbc.gridx = 0;
+        fgbc.gridy = row;
+        fgbc.gridwidth = 2;
+        fgbc.insets = new Insets(6, 0, 0, 0);
+        fgbc.fill = GridBagConstraints.HORIZONTAL;
+        formCard.add(buttonRow, fgbc);
 
-        c = new GridBagConstraints();
-        c.gridx = 0;
-        c.gridy = row;
-        c.gridwidth = 2;
-        c.weighty = 1;
-        form.add(Box.createVerticalGlue(), c);
-
-        return form;
+        return formCard;
     }
 
-    private JPanel buildInfoPanel() {
-        JPanel info = new JPanel(new BorderLayout(0, 17));
-        info.setBackground(new Color(240, 247, 252));
-        info.setBorder(new CompoundBorder(new LineBorder(new Color(207, 226, 238)),
-                new EmptyBorder(28, 25, 28, 25)));
+    private JPanel buildInfoCard() {
+        JPanel infoCard = new JPanel();
+        infoCard.setLayout(new BoxLayout(infoCard, BoxLayout.Y_AXIS));
+        infoCard.setBackground(LIGHT_BLUE);
+        infoCard.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(208, 228, 240), 1, true),
+                new EmptyBorder(22, 22, 22, 22)));
+        infoCard.setPreferredSize(new Dimension(280, 320));
+        infoCard.setMaximumSize(new Dimension(310, 420));
 
-        JLabel heading = new JLabel("Book Availability & Rules");
-        heading.setFont(new Font(FONT, Font.BOLD, 14));
-        heading.setForeground(new Color(10, 32, 44));
-        info.add(heading, BorderLayout.NORTH);
+        JLabel infoTitle = new JLabel("Book Availability & Rules");
+        infoTitle.setFont(new Font(FONT, Font.BOLD, 16));
+        infoTitle.setForeground(TEXT);
+        infoTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        // Plain Swing rules panel; text wraps as the panel gets narrower
-        JPanel rules = buildRulesPanel();
-        rules.setBorder(new EmptyBorder(0, 0, 40, 0));
-        info.add(rules, BorderLayout.CENTER);
-        info.addComponentListener(new ComponentAdapter() {
-            @Override
-            public void componentResized(ComponentEvent e) {
-                rules.revalidate(); // recompute wrapped text heights
-            }
-        });
+        infoCard.add(infoTitle);
+        infoCard.add(createRuleHeader("Book Borrowing Guidelines"));
+        infoCard.add(createRulesArea(
+                "• Max 3–5 books borrowed at a time (up to 7–14 days)\n"
+                + "• Overnight reserve books due by 9:00 AM next school day\n"
+                + "• Overdue fine of ₱5.00–₱10.00 per day applies\n"
+                + "• Valid Student ID required; no overdue balances allowed"));
 
-        JLabel available = new JLabel("Available Books Today: 142/150");
-        available.setFont(new Font(FONT, Font.BOLD, 14));
-        available.setForeground(new Color(10, 32, 44));
+        infoCard.add(createRuleHeader("For damaged/lost books"));
+        infoCard.add(createRulesArea(
+                "• Lost or damaged books must be replaced or paid in full"));
 
-        JPanel footer = new JPanel(new BorderLayout(0, 30));
-        footer.setOpaque(false);
-        footer.add(new JSeparator(), BorderLayout.NORTH);
-        footer.add(available, BorderLayout.CENTER);
-        info.add(footer, BorderLayout.SOUTH);
+        infoCard.add(createRuleHeader("For room-use materials"));
+        infoCard.add(createRulesArea(
+                "• Reference books and theses are for library room use only"));
 
-        return info;
+        JSeparator divider = new JSeparator(SwingConstants.HORIZONTAL);
+        divider.setForeground(new Color(205, 224, 236));
+        divider.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
+        divider.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel availabilityLabel = new JLabel("▦  Available Books Today: 142/150");
+        availabilityLabel.setFont(new Font(FONT, Font.BOLD, 14));
+        availabilityLabel.setForeground(TEXT);
+        availabilityLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        availabilityLabel.setBorder(new EmptyBorder(12, 0, 0, 0));
+
+        infoCard.add(Box.createVerticalStrut(14));
+        infoCard.add(divider);
+        infoCard.add(availabilityLabel);
+
+        return infoCard;
     }
 
-    private JPanel buildRulesPanel() {
-        JPanel p = new JPanel(new GridBagLayout());
-        p.setOpaque(false);
-
-        int row = 0;
-        row = addSection(p, row, "Book Borrowing Guidelines",
-                "Max 3\u20135 books borrowed at a time (up to 7\u201314 days)",
-                "Overnight reserve books due by 9:00 AM next school day",
-                "Overdue fine of \u20B15.00\u2013\u20B110.00 per day applies",
-                "Valid Student ID required; no overdue balances allowed");
-        row = addSection(p, row, "For damaged/lost books",
-                "Lost or damaged books must be replaced or paid in full");
-        row = addSection(p, row, "For room-use materials",
-                "Reference books and theses are for library room use only");
-
-        GridBagConstraints c = new GridBagConstraints();
-        c.gridy = row;
-        c.weighty = 1;
-        p.add(Box.createVerticalGlue(), c);
-        return p;
+    private JLabel createRuleHeader(String text) {
+        JLabel header = new JLabel(text);
+        header.setFont(new Font(FONT, Font.BOLD, 13));
+        header.setForeground(TEXT);
+        header.setBorder(new EmptyBorder(12, 0, 6, 0));
+        header.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return header;
     }
 
-    private int addSection(JPanel p, int row, String title, String... bullets) {
-        GridBagConstraints c = new GridBagConstraints();
-        c.gridx = 0;
-        c.weightx = 1;
-        c.fill = GridBagConstraints.HORIZONTAL;
-        c.anchor = GridBagConstraints.NORTHWEST;
-
-        JLabel heading = new JLabel(title);
-        heading.setFont(new Font(FONT, Font.BOLD, 12));
-        heading.setForeground(new Color(10, 32, 44));
-        c.insets = new Insets(row == 0 ? 0 : 14, 0, 16, 0);
-        c.gridy = row++;
-        p.add(heading, c);
-
-        for (String bullet : bullets) {
-            JTextArea text = new WrappingText("\u2022 " + bullet, 300);
-            text.setEditable(false);
-            text.setFocusable(false);
-            text.setOpaque(false);
-            text.setLineWrap(true);
-            text.setWrapStyleWord(true);
-            text.setBorder(null);
-            text.setFont(new Font(FONT, Font.PLAIN, 12));
-            text.setForeground(TEXT_DARK);
-            c.insets = new Insets(0, 0, 8, 0);
-            c.gridy = row++;
-            p.add(text, c);
-        }
-        return row;
+    private JTextArea createRulesArea(String text) {
+        JTextArea area = new JTextArea(text);
+        area.setFont(new Font(FONT, Font.PLAIN, 13));
+        area.setForeground(TEXT);
+        area.setOpaque(false);
+        area.setEditable(false);
+        area.setFocusable(false);
+        area.setLineWrap(true);
+        area.setWrapStyleWord(true);
+        area.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return area;
     }
 
-    private void addRow(JPanel panel, int row, String labelText, JComponent field, int vInset) {
-        JLabel label = new JLabel(labelText);
+    private JLabel createRowLabel(String text) {
+        JLabel label = new JLabel(text);
         label.setFont(new Font(FONT, Font.BOLD, 14));
-        label.setForeground(TEXT_DARK);
-        label.setPreferredSize(new Dimension(190, 22));
-
-        GridBagConstraints c = new GridBagConstraints();
-        c.gridy = row;
-        c.anchor = GridBagConstraints.WEST;
-
-        c.gridx = 0;
-        c.weightx = 0;
-        c.insets = new Insets(vInset, 0, vInset, 40);
-        panel.add(label, c);
-
-        c.gridx = 1;
-        c.weightx = 1;
-        c.fill = GridBagConstraints.HORIZONTAL;
-        c.insets = new Insets(vInset, 0, vInset, 0);
-        panel.add(field, c);
+        label.setForeground(TEXT);
+        return label;
     }
 
-    private JTextField createField() {
-        JTextField f = new JTextField();
-        f.setFont(new Font(FONT, Font.PLAIN, 14));
-        f.setBorder(new CompoundBorder(new LineBorder(LINE), new EmptyBorder(8, 10, 8, 10)));
-        f.setPreferredSize(new Dimension(320, 50)); // width is only a minimum; it stretches
-        return f;
+    private JTextField createBlankTextField() {
+        JTextField field = new JTextField();
+        field.setFont(new Font(FONT, Font.PLAIN, 14));
+        field.setForeground(TEXT);
+        field.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER_COLOR, 1, true),
+                new EmptyBorder(8, 12, 8, 12)));
+        return field;
     }
 
-    /** Fixed-size dropdown (does not stretch when maximized). */
-    private JComboBox<String> createCombo(String[] items, int width) {
-        JComboBox<String> box = new JComboBox<>(new DefaultComboBoxModel<>(items));
-        box.setFont(new Font(FONT, Font.PLAIN, 13));
-        box.setBackground(Color.WHITE);
-        Dimension size = new Dimension(width, 28);
-        box.setPreferredSize(size);
-        box.setMinimumSize(size);
-        box.setMaximumSize(size);
-        return box;
+    private JComboBox<String> createComboBox(String[] items, int width) {
+        JComboBox<String> combo = new JComboBox<>(new DefaultComboBoxModel<>(items));
+        combo.setFont(new Font(FONT, Font.PLAIN, 14));
+        combo.setForeground(TEXT);
+        combo.setBackground(Color.WHITE);
+        combo.setBorder(BorderFactory.createLineBorder(BORDER_COLOR, 1, true));
+        combo.setPreferredSize(new Dimension(width, 34));
+        return combo;
     }
 
-    /** Day, Month, Year in a row, left-aligned with the text fields. */
+    private void styleIconButton(JButton button) {
+        button.setFont(new Font("Segoe UI Symbol", Font.PLAIN, 25));
+        button.setForeground(NAVY);
+        button.setBackground(Color.WHITE);
+        button.setBorderPainted(false);
+        button.setFocusPainted(false);
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+    }
+
     private JPanel datePanel(JComboBox<String> day, JComboBox<String> month, JComboBox<String> year) {
-        JPanel p = new JPanel();
-        p.setLayout(new BoxLayout(p, BoxLayout.X_AXIS));
+        JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         p.setOpaque(false);
         p.add(day);
-        p.add(Box.createHorizontalStrut(30));
         p.add(month);
-        p.add(Box.createHorizontalStrut(30));
         p.add(year);
-        p.add(Box.createHorizontalGlue());
         return p;
     }
 
@@ -358,7 +429,6 @@ public class BorrowBookFrame extends JFrame {
         setToday(borrowDay, borrowMonth, borrowYear, currentMonth, currentYear, today);
         setToday(returnDay, returnMonth, returnYear, currentMonth, currentYear, today);
 
-        // Attach listeners only after the initial values are set
         bindDateBoxes(borrowDay, borrowMonth, borrowYear);
         bindDateBoxes(returnDay, returnMonth, returnYear);
     }
@@ -393,70 +463,81 @@ public class BorrowBookFrame extends JFrame {
         day.setSelectedIndex(Math.min(previous, maxDays - 1));
     }
 
+    private void searchCatalog() {
+        String query = catalogSearchField.getText().trim();
+        if (query.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Enter a title, author, subject, or ISBN.", "Search Books", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        BookArray results = bookHelper.searchBooks(query);
+        if (results.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No matching books were found.", "Search Results", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        String[] columns = {"Title", "Author", "Subject", "Year", "ISBN"};
+        Object[][] rows = new Object[results.size()][columns.length];
+        for (int i = 0; i < results.size(); i++) {
+            Book book = results.get(i);
+            rows[i][0] = book.getTitle();
+            rows[i][1] = book.getAuthor();
+            rows[i][2] = book.getSubject();
+            rows[i][3] = book.getYear();
+            rows[i][4] = book.getIsbn();
+        }
+        JTable table = new JTable(rows, columns);
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.setRowHeight(25);
+        JScrollPane scroll = new JScrollPane(table);
+        scroll.setPreferredSize(new Dimension(720, Math.min(320, 60 + results.size() * 27)));
+        int choice = JOptionPane.showConfirmDialog(this, scroll,
+                "Select a book (double-click a row, then press OK)", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        int selected = table.getSelectedRow();
+        if (choice == JOptionPane.OK_OPTION && selected >= 0) {
+            bookTitleField.setText(String.valueOf(table.getValueAt(selected, 0)));
+            bookIdField.setText(String.valueOf(table.getValueAt(selected, 4)));
+        }
+    }
+
     private void submitActionPerformed(java.awt.event.ActionEvent evt) {
-    String name = nameField.getText().trim();
-    String studentNum = studentNumField.getText().trim();
-    String phone = phoneField.getText().trim();
-    String title = bookTitleField.getText().trim();
-    String bookId = bookIdField.getText().trim();
+        String name = nameField.getText().trim();
+        String studentNum = studentNumField.getText().trim();
+        String phone = phoneField.getText().trim();
+        String title = bookTitleField.getText().trim();
+        String bookId = bookIdField.getText().trim();
 
-    if (name.isEmpty() || studentNum.isEmpty() || phone.isEmpty()
-            || title.isEmpty() || bookId.isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Please fill in all fields.",
-                "Missing Information", JOptionPane.WARNING_MESSAGE);
-        return;
+        if (name.isEmpty() || studentNum.isEmpty() || phone.isEmpty()
+                || title.isEmpty() || bookId.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please fill in all fields.",
+                    "Missing Information", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        LocalDate borrow = readDate(borrowDay, borrowMonth, borrowYear);
+        LocalDate ret = readDate(returnDay, returnMonth, returnYear);
+
+        if (!ret.isAfter(borrow)) {
+            JOptionPane.showMessageDialog(this, "Return date must be after the borrow date.",
+                    "Invalid Dates", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String error = manager.submitRequest(studentNum, name, phone, bookId, title, borrow, ret);
+        if (error != null) {
+            JOptionPane.showMessageDialog(this, error, "Request Failed", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        JOptionPane.showMessageDialog(this, "Request submitted! Wait for admin approval.");
+        dispose();
     }
 
-    LocalDate borrow = readDate(borrowDay, borrowMonth, borrowYear);
-    LocalDate ret = readDate(returnDay, returnMonth, returnYear);
-
-    if (!ret.isAfter(borrow)) {
-        JOptionPane.showMessageDialog(this, "Return date must be after the borrow date.",
-                "Invalid Dates", JOptionPane.WARNING_MESSAGE);
-        return;
-    }
-
-    String error = manager.submitRequest(studentNum, name, phone, bookId, title, borrow, ret);
-    if (error != null) {
-        JOptionPane.showMessageDialog(this, error, "Request Failed", JOptionPane.ERROR_MESSAGE);
-        return;
-    }
-
-    JOptionPane.showMessageDialog(this, "Request submitted! Wait for admin approval.");
-    dispose();
-}
-
-private LocalDate readDate(JComboBox<String> day, JComboBox<String> month, JComboBox<String> year) {
-    return LocalDate.of(Integer.parseInt((String) year.getSelectedItem()),
-            month.getSelectedIndex() + 1,
-            Integer.parseInt((String) day.getSelectedItem()));
+    private LocalDate readDate(JComboBox<String> day, JComboBox<String> month, JComboBox<String> year) {
+        return LocalDate.of(Integer.parseInt((String) year.getSelectedItem()),
+                month.getSelectedIndex() + 1,
+                Integer.parseInt((String) day.getSelectedItem()));
     }
 
     public static void main(String[] args) {
-        java.awt.EventQueue.invokeLater(() -> new BorrowBookFrame().setVisible(true));
-    }
-
-    private static class WrappingText extends JTextArea {
-
-        private final int preferredWidth;
-
-        WrappingText(String text, int preferredWidth) {
-            super(text);
-            this.preferredWidth = preferredWidth;
-        }
-
-        @Override
-        public Dimension getPreferredSize() {
-            Dimension d = super.getPreferredSize();
-            d.width = preferredWidth;
-            return d;
-        }
-
-        @Override
-        public Dimension getMinimumSize() {
-            Dimension d = super.getMinimumSize();
-            d.width = 50;
-            return d;
-        }
+        SwingUtilities.invokeLater(() -> new BorrowBookFrame().setVisible(true));
     }
 }

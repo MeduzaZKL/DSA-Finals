@@ -15,8 +15,7 @@ import roomscheduling.RoomScheduleManager;
 
 import BorrowBook.BorrowManager;
 import BorrowBook.BorrowRecord;
-import java.util.LinkedList;
-import java.util.Queue;
+
 
 public class AdminDashboardFrame extends JFrame {
 	
@@ -43,7 +42,7 @@ public class AdminDashboardFrame extends JFrame {
     private DefaultTableModel approvedRoomRequestsModel;
 
     private final BorrowManager borrowManager = new BorrowManager();
-    private Queue<BorrowRecord> borrowQueue = new LinkedList<>();
+    private BorrowRecord[] borrowQueue = new BorrowRecord[0];
     private JLabel pendingValue;
     private JLabel queueCountValue;
     private JTable requestsTable;
@@ -58,7 +57,7 @@ public class AdminDashboardFrame extends JFrame {
 
         setTitle("UbianHub Admin Dashboard");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1200, 760);
+        setSize(AppNavigator.WINDOW_WIDTH, AppNavigator.WINDOW_HEIGHT);
         setMinimumSize(new Dimension(950, 650));
         setLocationRelativeTo(null);
 
@@ -92,11 +91,8 @@ public class AdminDashboardFrame extends JFrame {
         contentPanel.setOpaque(false);
         contentPanel.add(buildOverviewPage(), "overview");
         contentPanel.add(buildInventoryPage(), "inventory");
-<<<<<<< HEAD
         contentPanel.add(buildRequestsPage(), "requests");
-=======
         contentPanel.add(buildRoomSchedulingPage(), "rooms");
->>>>>>> 5133a690d3103546cab1b838521babe072cec0d4
 
         root.add(header, BorderLayout.NORTH);
         root.add(sidebar, BorderLayout.WEST);
@@ -136,7 +132,7 @@ public class AdminDashboardFrame extends JFrame {
         sidebar.add(Box.createVerticalStrut(20));
         sidebar.add(separator);
         sidebar.add(Box.createVerticalStrut(18));
-        sidebar.add(sidebarButton("Logout / Exit", false, this::confirmExit));
+        sidebar.add(sidebarButton("Logout", false, () -> AppNavigator.logout(this)));
         sidebar.add(Box.createVerticalGlue());
         return sidebar;
     }
@@ -183,15 +179,10 @@ public class AdminDashboardFrame extends JFrame {
         stats.setOpaque(false);
         totalBooksValue = new JLabel("0");
         stats.add(statCard("Total Book Titles", totalBooksValue, "Registered in system"));
-<<<<<<< HEAD
         pendingValue = new JLabel("0");
         stats.add(statCard("Pending Borrow Requests", pendingValue, "Waiting for approval"));
-        stats.add(statCard("Study Room Requests", new JLabel("—"), "Not connected yet"));
-=======
-        stats.add(statCard("Pending Borrow Requests", new JLabel("—"), "Not connected yet"));
         pendingRoomRequestsValue = new JLabel("0");
         stats.add(statCard("Study Room Requests", pendingRoomRequestsValue, "Pending admin approval"));
->>>>>>> 5133a690d3103546cab1b838521babe072cec0d4
         stats.setMaximumSize(new Dimension(Integer.MAX_VALUE, 135));
         stats.setPreferredSize(new Dimension(900, 135));
 
@@ -244,8 +235,15 @@ public class AdminDashboardFrame extends JFrame {
         card.add(Box.createVerticalStrut(18));
         card.add(welcome);
         card.add(Box.createVerticalStrut(12));
-        card.add(Box.createVerticalStrut(18));
         card.add(manage);
+        card.add(Box.createVerticalStrut(10));
+        JButton borrowing = actionButton("Manage Book Borrowing");
+        borrowing.addActionListener(e -> showRequests());
+        card.add(borrowing);
+        card.add(Box.createVerticalStrut(10));
+        JButton rooms = actionButton("Manage Room Scheduling");
+        rooms.addActionListener(e -> showRoomScheduling());
+        card.add(rooms);
         return card;
     }
 
@@ -632,20 +630,20 @@ public class AdminDashboardFrame extends JFrame {
 
     if (requestsModel != null) {
         requestsModel.setRowCount(0);
-        int position = 1;
-        for (BorrowRecord r : borrowQueue) {
-            requestsModel.addRow(new Object[]{position++, r.getRecordId(),
+        for (int i = 0; i < borrowQueue.length; i++) {
+            BorrowRecord r = borrowQueue[i];
+            requestsModel.addRow(new Object[]{i + 1, r.getRecordId(),
                     r.getStudentNumber(), r.getFullName(), r.getBookId(),
                     r.getBookTitle(), r.getBorrowDate(), r.getReturnDate()});
         }
         if (requestsModel.getRowCount() > 0) requestsTable.setRowSelectionInterval(0, 0);
     }
-    if (queueCountValue != null) queueCountValue.setText(borrowQueue.size() + " pending");
-    if (pendingValue != null) pendingValue.setText(String.valueOf(borrowQueue.size()));
+    if (queueCountValue != null) queueCountValue.setText(borrowQueue.length + " pending");
+    if (pendingValue != null) pendingValue.setText(String.valueOf(borrowQueue.length));
     }
 
     private void processFrontRequest(boolean accept) {
-    BorrowRecord front = borrowQueue.peek();
+    BorrowRecord front = borrowQueue.length == 0 ? null : borrowQueue[0];
     if (front == null) {
         JOptionPane.showMessageDialog(this, "There are no pending requests.",
                 "Queue Empty", JOptionPane.INFORMATION_MESSAGE);
@@ -659,26 +657,20 @@ public class AdminDashboardFrame extends JFrame {
             "Confirm " + action, JOptionPane.YES_NO_OPTION);
     if (confirm != JOptionPane.YES_OPTION) return;
 
-    borrowQueue.poll(); // remove from the front of the queue
     borrowManager.updateStatus(front.getRecordId(), accept ? "APPROVED" : "REJECTED");
     refreshRequests();
     }
 
     private void showOverview() {
-<<<<<<< HEAD
-    contentLayout.show(contentPanel, "overview");
-    refreshBookTable();
-    refreshRequests();
+        contentLayout.show(contentPanel, "overview");
+        refreshBookTable();
+        refreshRequests();
+        refreshRoomRequests();
     }
 
     private void showRequests() {
-    contentLayout.show(contentPanel, "requests");
-    refreshRequests();
-=======
-        contentLayout.show(contentPanel, "overview");
-        refreshBookTable();
-        refreshRoomRequests();
->>>>>>> 5133a690d3103546cab1b838521babe072cec0d4
+        contentLayout.show(contentPanel, "requests");
+        refreshRequests();
     }
 
     private void showInventory() {
@@ -790,10 +782,7 @@ public class AdminDashboardFrame extends JFrame {
     }
 
     private void confirmExit() {
-        int answer = JOptionPane.showConfirmDialog(this,
-                "Are you sure you want to exit the admin dashboard?",
-                "Exit", JOptionPane.YES_NO_OPTION);
-        if (answer == JOptionPane.YES_OPTION) dispose();
+        AppNavigator.logout(this);
     }
     
     public static void main(String[] args) {

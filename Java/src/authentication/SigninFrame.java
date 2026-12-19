@@ -173,6 +173,11 @@ public class SigninFrame extends javax.swing.JFrame {
     
     private boolean validateLogin(String user, String pass) {
 
+        // Built-in demonstration administrator account used by the project.
+        if ("admin".equalsIgnoreCase(user.trim()) && "123".equals(pass)) {
+            return true;
+        }
+
     	String filePath = "Database/accounts.txt";
 
     	File file = new File(filePath);
@@ -224,6 +229,7 @@ public class SigninFrame extends javax.swing.JFrame {
             if (username.equalsIgnoreCase("admin")
                     && password.equals("123")) {
 
+                dashboard.AppNavigator.setAdmin(true);
                 dashboard.AdminDashboardFrame admin =
                         new dashboard.AdminDashboardFrame();
 
@@ -231,6 +237,7 @@ public class SigninFrame extends javax.swing.JFrame {
 
             } else {
 
+                dashboard.AppNavigator.setAdmin(false);
                 dashboard.MainDashboardFrame user =
                         new dashboard.MainDashboardFrame();
 

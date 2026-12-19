@@ -42,7 +42,7 @@ public class BooksFrame extends JFrame {
     public BooksFrame() {
         setTitle("UbianHub - Browse Books");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setSize(1000, 720);
+        setSize(AppNavigator.WINDOW_WIDTH, AppNavigator.WINDOW_HEIGHT);
         setMinimumSize(new Dimension(800, 600));
         setLocationRelativeTo(null);
 
@@ -337,6 +337,7 @@ public class BooksFrame extends JFrame {
         JButton whatsNew = menuItem("What's New");
         JButton services = menuItem("Services");
         JButton books = menuItem("Books");
+        JButton logout = menuItem("Logout");
 
         servicesSubmenu = new JPanel();
         servicesSubmenu.setLayout(new BoxLayout(servicesSubmenu, BoxLayout.Y_AXIS));
@@ -347,37 +348,21 @@ public class BooksFrame extends JFrame {
         JButton borrow = submenuItem("Borrow a Book");
         JButton reserve = submenuItem("Reserve a Study Room");
         JButton customer = submenuItem("Customer Service");
-
-        borrow.addActionListener(e -> {
-            closeMenu();
-            showMessage("Borrow a Book", "Book borrowing page will be connected here.");
-        });
-        reserve.addActionListener(this::reserveActionPerformed);
-        customer.addActionListener(e -> {
-            closeMenu();
-            showMessage("Customer Service", "Customer service page will be connected here.");
-        });
-
+        borrow.addActionListener(e -> AppNavigator.borrow(this));
+        reserve.addActionListener(e -> AppNavigator.rooms(this));
+        customer.addActionListener(e -> AppNavigator.information(this, "Customer Service"));
         servicesSubmenu.add(borrow);
         servicesSubmenu.add(reserve);
         servicesSubmenu.add(customer);
 
         services.addActionListener(e -> {
             servicesSubmenu.setVisible(!servicesSubmenu.isVisible());
-            drawer.revalidate();
-            drawer.repaint();
+            drawer.revalidate(); drawer.repaint();
         });
-
-        home.addActionListener(e -> {
-            closeMenu();
-            new MainDashboardFrame().setVisible(true);
-            dispose();
-        });
-        whatsNew.addActionListener(e -> {
-            closeMenu();
-            showMessage("What's New", "Updates and announcements will appear here.");
-        });
-        books.addActionListener(e -> closeMenu());
+        home.addActionListener(e -> AppNavigator.home(this));
+        whatsNew.addActionListener(e -> AppNavigator.information(this, "What's New"));
+        books.addActionListener(e -> AppNavigator.books(this));
+        logout.addActionListener(e -> AppNavigator.logout(this));
 
         drawer.add(menuTitle);
         drawer.add(home);
@@ -385,6 +370,8 @@ public class BooksFrame extends JFrame {
         drawer.add(services);
         drawer.add(servicesSubmenu);
         drawer.add(books);
+        drawer.add(Box.createVerticalGlue());
+        drawer.add(logout);
     }
 
     private JButton submenuItem(String text) {

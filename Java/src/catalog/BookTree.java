@@ -112,7 +112,8 @@ public class BookTree {
 
         if (book.getTitle().toLowerCase().contains(query)
                 || book.getAuthor().toLowerCase().contains(query)
-                || book.getSubject().toLowerCase().contains(query)) {
+                || book.getSubject().toLowerCase().contains(query)
+                || book.getIsbn().toLowerCase().contains(query)) {
 
             results.add(book);
         }

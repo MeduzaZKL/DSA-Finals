@@ -37,7 +37,7 @@ public class MainDashboardFrame extends JFrame {
     public MainDashboardFrame() {
         setTitle("Library Dashboard");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1000, 720);
+        setSize(AppNavigator.WINDOW_WIDTH, AppNavigator.WINDOW_HEIGHT);
         setMinimumSize(new Dimension(800, 600));
         setLocationRelativeTo(null);
 
@@ -117,23 +117,17 @@ public class MainDashboardFrame extends JFrame {
 
         content.add(sectionTitle("Features"));
         content.add(Box.createVerticalStrut(16));
-        
-        // Feature 1: Connected to BooksFrame
+
         content.add(featureCard("▣", "Book Borrowing",
-                "Browse available books and submit a borrowing request.",
-                this::borrowCardActionPerformed));
+                "Browse available books and submit a borrowing request."));
         content.add(Box.createVerticalStrut(12));
-        
-        // Feature 2: Connected to RoomSchedulingFrame
+
         content.add(featureCard("▦", "Scheduling",
-                "Reserve a study room for your individual or group study sessions.",
-                this::schedulingCardActionPerformed));
+                "Reserve a study room for your individual or group study sessions."));
         content.add(Box.createVerticalStrut(12));
-        
-        // Feature 3: Informational dialog or placeholder
+
         content.add(featureCard("▶", "Access E-learning Materials",
-                "Explore digital learning materials and other academic resources.",
-                e -> showMessage("E-learning Materials", "E-learning portal and digital resources will be connected here.")));
+                "Explore digital learning materials and other academic resources."));
         content.add(Box.createVerticalStrut(35));
 
         JPanel contact = new JPanel();
@@ -151,7 +145,7 @@ public class MainDashboardFrame extends JFrame {
         JLabel email = contactLine("Email: UbianHub@university.edu.ph");
         JLabel phone = contactLine("Phone: 09100000000");
         JLabel location = contactLine("Location: Kumintang Ibaba, Batangas City");
-        
+
         contact.add(contactTitle);
         contact.add(Box.createVerticalStrut(12));
         contact.add(email);
@@ -205,25 +199,6 @@ public class MainDashboardFrame extends JFrame {
                 JOptionPane.INFORMATION_MESSAGE);
     }
 
-    private void borrowCardActionPerformed(java.awt.event.ActionEvent evt) {
-        BooksFrame booksFrame = new BooksFrame();
-        booksFrame.setVisible(true);
-        this.dispose();
-    }
-
-    private void reserveActionPerformed(java.awt.event.ActionEvent evt) {
-        closeMenu();
-        roomscheduling.RoomSchedulingFrame room = new roomscheduling.RoomSchedulingFrame();
-        room.setVisible(true);
-        this.dispose();
-    }
-
-    private void schedulingCardActionPerformed(java.awt.event.ActionEvent evt) {
-        roomscheduling.RoomSchedulingFrame room = new roomscheduling.RoomSchedulingFrame();
-        room.setVisible(true);
-        this.dispose();
-    }
-    
     private JLabel sectionTitle(String text) {
         JLabel label = new JLabel(text);
         label.setFont(new Font("Segoe UI", Font.BOLD, 28));
@@ -255,7 +230,7 @@ public class MainDashboardFrame extends JFrame {
         return area;
     }
 
-    private JPanel featureCard(String symbol, String title, String description, ActionListener onClick) {
+    private JPanel featureCard(String symbol, String title, String description) {
         JPanel card = new JPanel(new BorderLayout(18, 0));
         card.setBackground(new Color(248, 251, 253));
         card.setBorder(BorderFactory.createCompoundBorder(
@@ -290,27 +265,6 @@ public class MainDashboardFrame extends JFrame {
 
         card.add(icon, BorderLayout.WEST);
         card.add(textPanel, BorderLayout.CENTER);
-
-        if (onClick != null) {
-            card.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            card.addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseClicked(MouseEvent e) {
-                    onClick.actionPerformed(
-                            new ActionEvent(card, ActionEvent.ACTION_PERFORMED, title));
-                }
-
-                @Override
-                public void mouseEntered(MouseEvent e) {
-                    card.setBackground(new Color(240, 247, 252));
-                }
-
-                @Override
-                public void mouseExited(MouseEvent e) {
-                    card.setBackground(new Color(248, 251, 253));
-                }
-            });
-        }
 
         return card;
     }
@@ -395,6 +349,7 @@ public class MainDashboardFrame extends JFrame {
         JButton whatsNew = menuItem("What's New");
         JButton services = menuItem("Services");
         JButton books = menuItem("Books");
+        JButton logout = menuItem("Logout");
 
         servicesSubmenu = new JPanel();
         servicesSubmenu.setLayout(new BoxLayout(servicesSubmenu, BoxLayout.Y_AXIS));
@@ -405,46 +360,27 @@ public class MainDashboardFrame extends JFrame {
         JButton borrow = submenuItem("Borrow a Book");
         JButton reserve = submenuItem("Reserve a Study Room");
         JButton customer = submenuItem("Customer Service");
-
-        borrow.addActionListener(e -> {
-            closeMenu();
-            BorrowBook.BorrowBookFrame borrowFrame = new BorrowBook.BorrowBookFrame();
-            borrowFrame.setVisible(true);
-            this.dispose();
-        });
-        
-        reserve.addActionListener(this::reserveActionPerformed);
-        
-        customer.addActionListener(e -> {
-            closeMenu();
-            showMessage("Customer Service", "Customer service page will be connected here.");
-        });
-
+        borrow.addActionListener(e -> AppNavigator.borrow(this));
+        reserve.addActionListener(e -> AppNavigator.rooms(this));
         servicesSubmenu.add(borrow);
         servicesSubmenu.add(reserve);
         servicesSubmenu.add(customer);
 
         services.addActionListener(e -> {
             servicesSubmenu.setVisible(!servicesSubmenu.isVisible());
-            services.setText(servicesSubmenu.isVisible()
-                    ? "Services   " : "Services   ");
-            drawer.revalidate();
-            drawer.repaint();
+            drawer.revalidate(); drawer.repaint();
         });
+        
+        home.addActionListener(e -> AppNavigator.home(this));
 
-        home.addActionListener(e -> {
-            closeMenu();
-        });
         whatsNew.addActionListener(e -> {
             closeMenu();
-            showMessage("What's New", "Updates and announcements will appear here.");
+            AppNavigator.whatsNew(this);
         });
-        books.addActionListener(e -> {
-            closeMenu();
-            BooksFrame book = new BooksFrame();
-            book.setVisible(true);
-            this.dispose();
-        });
+
+        books.addActionListener(e -> AppNavigator.books(this));
+
+        logout.addActionListener(e -> AppNavigator.logout(this));
 
         drawer.add(menuTitle);
         drawer.add(home);
@@ -452,6 +388,8 @@ public class MainDashboardFrame extends JFrame {
         drawer.add(services);
         drawer.add(servicesSubmenu);
         drawer.add(books);
+        drawer.add(Box.createVerticalGlue());
+        drawer.add(logout);
     }
 
     private JButton submenuItem(String text) {

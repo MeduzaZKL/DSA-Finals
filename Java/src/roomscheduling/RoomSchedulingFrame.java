@@ -17,7 +17,7 @@ public class RoomSchedulingFrame extends JFrame {
     public RoomSchedulingFrame() {
         setTitle("UbianHub - Study Room Reservation");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setSize(1080, 760);
+        setSize(dashboard.AppNavigator.WINDOW_WIDTH, dashboard.AppNavigator.WINDOW_HEIGHT);
         setMinimumSize(new Dimension(900, 660));
         setLocationRelativeTo(null);
 
@@ -429,10 +429,7 @@ public class RoomSchedulingFrame extends JFrame {
     }
 
     private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {
-        dashboard.MainDashboardFrame dashboard = new dashboard.MainDashboardFrame();
-        dashboard.setVisible(true);
-
-        this.dispose();
+        dashboard.AppNavigator.home(this);
     }
     
     private JLabel createRowLabel(String text) {

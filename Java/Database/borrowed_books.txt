@@ -1,0 +1,2 @@
+B001|231421|John Michael|094124712|ISBN-1213|Mathematics in the modern world|2026-12-20|2026-12-25|APPROVED
+B002|2131412|Sophia The First|095317631|ISBN-1231|How to be a proper princess|2026-12-20|2026-12-27|REJECTED
