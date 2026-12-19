@@ -3,13 +3,15 @@ package dashboard;
 import catalog.Book;
 import catalog.BookArray;
 import catalog.BookHelper;
-
+import java.awt.*;
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
-import java.awt.*;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
+import roomscheduling.RoomReservation;
+import roomscheduling.RoomScheduleManager;
 
 import BorrowBook.BorrowManager;
 import BorrowBook.BorrowRecord;
@@ -32,8 +34,13 @@ public class AdminDashboardFrame extends JFrame {
     
     private JLabel totalBooksValue;
     private JLabel inventoryCountValue;
+    private JLabel pendingRoomRequestsValue;
     private JTable booksTable;
     private DefaultTableModel booksModel;
+    private JTable roomRequestsTable;
+    private DefaultTableModel roomRequestsModel;
+    private JTable approvedRoomRequestsTable;
+    private DefaultTableModel approvedRoomRequestsModel;
 
     private final BorrowManager borrowManager = new BorrowManager();
     private Queue<BorrowRecord> borrowQueue = new LinkedList<>();
@@ -85,7 +92,11 @@ public class AdminDashboardFrame extends JFrame {
         contentPanel.setOpaque(false);
         contentPanel.add(buildOverviewPage(), "overview");
         contentPanel.add(buildInventoryPage(), "inventory");
+<<<<<<< HEAD
         contentPanel.add(buildRequestsPage(), "requests");
+=======
+        contentPanel.add(buildRoomSchedulingPage(), "rooms");
+>>>>>>> 5133a690d3103546cab1b838521babe072cec0d4
 
         root.add(header, BorderLayout.NORTH);
         root.add(sidebar, BorderLayout.WEST);
@@ -114,7 +125,7 @@ public class AdminDashboardFrame extends JFrame {
         sidebar.add(sidebarButton("Borrowing Requests", false, this::showRequests));
         sidebar.add(Box.createVerticalStrut(8));
         sidebar.add(sidebarButton("Room Scheduling", false,
-                () -> placeholder("Room Scheduling")));
+                this::showRoomScheduling));
 
         JSeparator separator = new JSeparator();
         separator.setForeground(new Color(45, 119, 151));
@@ -172,9 +183,15 @@ public class AdminDashboardFrame extends JFrame {
         stats.setOpaque(false);
         totalBooksValue = new JLabel("0");
         stats.add(statCard("Total Book Titles", totalBooksValue, "Registered in system"));
+<<<<<<< HEAD
         pendingValue = new JLabel("0");
         stats.add(statCard("Pending Borrow Requests", pendingValue, "Waiting for approval"));
         stats.add(statCard("Study Room Requests", new JLabel("—"), "Not connected yet"));
+=======
+        stats.add(statCard("Pending Borrow Requests", new JLabel("—"), "Not connected yet"));
+        pendingRoomRequestsValue = new JLabel("0");
+        stats.add(statCard("Study Room Requests", pendingRoomRequestsValue, "Pending admin approval"));
+>>>>>>> 5133a690d3103546cab1b838521babe072cec0d4
         stats.setMaximumSize(new Dimension(Integer.MAX_VALUE, 135));
         stats.setPreferredSize(new Dimension(900, 135));
 
@@ -239,8 +256,8 @@ public class AdminDashboardFrame extends JFrame {
         card.add(Box.createVerticalStrut(20));
 
         JLabel note = new JLabel("<html><div style='width:330px'>"
-                + "Book inventory activity will be displayed here in a future update. "
-                + "Borrowing and room scheduling are not connected yet."
+                + "Room reservation requests are available for review and approval "
+                + "in Room Scheduling."
                 + "</div></html>");
         note.setFont(new Font("Segoe UI", Font.PLAIN, 15));
         note.setForeground(TEXT);
@@ -321,6 +338,106 @@ public class AdminDashboardFrame extends JFrame {
         page.add(top, BorderLayout.NORTH);
         page.add(tableCard, BorderLayout.CENTER);
         return page;
+    }
+
+    private JPanel buildRoomSchedulingPage() {
+        JPanel page = new JPanel(new BorderLayout(0, 18));
+        page.setOpaque(false);
+        page.setBorder(new EmptyBorder(30, 28, 28, 28));
+
+        JPanel top = new JPanel(new BorderLayout());
+        top.setOpaque(false);
+
+        JPanel headings = new JPanel();
+        headings.setOpaque(false);
+        headings.setLayout(new BoxLayout(headings, BoxLayout.Y_AXIS));
+        JLabel title = new JLabel("Room Scheduling");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        JLabel subtitle = new JLabel("Review pending requests and view approved reservations");
+        subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+        subtitle.setForeground(new Color(85, 98, 108));
+        headings.add(title);
+        headings.add(Box.createVerticalStrut(4));
+        headings.add(subtitle);
+
+        JButton refreshButton = actionButton("Refresh");
+        refreshButton.addActionListener(e -> refreshRoomRequests());
+        top.add(headings, BorderLayout.WEST);
+        top.add(refreshButton, BorderLayout.EAST);
+
+        JPanel tableCard = whiteCard();
+        tableCard.setLayout(new BorderLayout(0, 12));
+        JPanel tableHeader = new JPanel(new BorderLayout());
+        tableHeader.setOpaque(false);
+        tableHeader.add(cardHeading("Room Reservations"), BorderLayout.WEST);
+
+        Object[] pendingColumns = {"Student", "Student ID", "Room", "Date", "Time",
+            "Attendees", "Purpose", "Requested At"};
+        Object[] approvedColumns = {"Student", "Student ID", "Room", "Date", "Time",
+            "Attendees", "Purpose", "Requested At", "Approved At"};
+        roomRequestsModel = createRoomRequestsModel(pendingColumns);
+        roomRequestsTable = createRoomRequestsTable(roomRequestsModel);
+        roomRequestsTable.setRowSelectionAllowed(false);
+        approvedRoomRequestsModel = createRoomRequestsModel(approvedColumns);
+        approvedRoomRequestsTable = createRoomRequestsTable(approvedRoomRequestsModel);
+
+        JScrollPane pendingScroll = new JScrollPane(roomRequestsTable);
+        pendingScroll.setBorder(BorderFactory.createLineBorder(BORDER));
+        JScrollPane approvedScroll = new JScrollPane(approvedRoomRequestsTable);
+        approvedScroll.setBorder(BorderFactory.createLineBorder(BORDER));
+
+        JButton approveButton = actionButton("Approve Next Request");
+        approveButton.addActionListener(e -> approveNextRoomRequest());
+        JButton rejectButton = actionButton("Reject Next Request");
+        rejectButton.setForeground(new Color(150, 35, 40));
+        rejectButton.setBackground(new Color(255, 235, 236));
+        rejectButton.addActionListener(e -> rejectNextRoomRequest());
+
+        JPanel pendingActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        pendingActions.setOpaque(false);
+        pendingActions.add(rejectButton);
+        pendingActions.add(approveButton);
+
+        JPanel pendingTab = new JPanel(new BorderLayout(0, 12));
+        pendingTab.setOpaque(false);
+        JLabel queueNote = new JLabel(
+                "The requests are listed oldest-first. Approve or reject the oldest request in the queue.");
+        queueNote.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        queueNote.setForeground(new Color(85, 98, 108));
+        pendingTab.add(queueNote, BorderLayout.NORTH);
+        pendingTab.add(pendingScroll, BorderLayout.CENTER);
+        pendingTab.add(pendingActions, BorderLayout.SOUTH);
+
+        JTabbedPane requestTabs = new JTabbedPane();
+        requestTabs.addTab("Pending Requests", pendingTab);
+        requestTabs.addTab("Approved Requests", approvedScroll);
+
+        tableCard.add(tableHeader, BorderLayout.NORTH);
+        tableCard.add(requestTabs, BorderLayout.CENTER);
+
+        page.add(top, BorderLayout.NORTH);
+        page.add(tableCard, BorderLayout.CENTER);
+        return page;
+    }
+
+    private DefaultTableModel createRoomRequestsModel(Object[] columns) {
+        return new DefaultTableModel(columns, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+    }
+
+    private JTable createRoomRequestsTable(DefaultTableModel model) {
+        JTable table = new JTable(model);
+        table.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        table.setRowHeight(28);
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
+        table.getTableHeader().setBackground(LIGHT_BLUE);
+        table.setFillsViewportHeight(true);
+        return table;
     }
 
     private JPanel whiteCard() {
@@ -548,6 +665,7 @@ public class AdminDashboardFrame extends JFrame {
     }
 
     private void showOverview() {
+<<<<<<< HEAD
     contentLayout.show(contentPanel, "overview");
     refreshBookTable();
     refreshRequests();
@@ -556,11 +674,113 @@ public class AdminDashboardFrame extends JFrame {
     private void showRequests() {
     contentLayout.show(contentPanel, "requests");
     refreshRequests();
+=======
+        contentLayout.show(contentPanel, "overview");
+        refreshBookTable();
+        refreshRoomRequests();
+>>>>>>> 5133a690d3103546cab1b838521babe072cec0d4
     }
 
     private void showInventory() {
         contentLayout.show(contentPanel, "inventory");
         refreshBookTable();
+    }
+
+    private void showRoomScheduling() {
+        contentLayout.show(contentPanel, "rooms");
+        refreshRoomRequests();
+    }
+
+    private void refreshRoomRequests() {
+        if (roomRequestsModel == null || approvedRoomRequestsModel == null) return;
+
+        try {
+            RoomScheduleManager manager = RoomScheduleManager.getInstance();
+            RoomReservation[] pending = manager.getPendingRequests();
+            RoomReservation[] approved = manager.getApprovedQueue();
+            roomRequestsModel.setRowCount(0);
+            addRoomRequestsToModel(roomRequestsModel, pending, false);
+            approvedRoomRequestsModel.setRowCount(0);
+            addRoomRequestsToModel(approvedRoomRequestsModel, approved, true);
+            if (pendingRoomRequestsValue != null) {
+                pendingRoomRequestsValue.setText(String.valueOf(pending.length));
+            }
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Unable to load room reservation requests: " + ex.getMessage(),
+                    "Room Scheduling Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void addRoomRequestsToModel(DefaultTableModel model, RoomReservation[] requests,
+            boolean includeApprovedAt) {
+        for (RoomReservation request : requests) {
+            Object[] row = {
+                    request.getStudentName(), request.getStudentId(), request.getRoom(),
+                    request.getDate(), request.getTimeSlot(), request.getAttendees(),
+                    request.getPurpose(), request.getRequestedAt()
+            };
+            if (includeApprovedAt) {
+                row = new Object[]{
+                        request.getStudentName(), request.getStudentId(), request.getRoom(),
+                        request.getDate(), request.getTimeSlot(), request.getAttendees(),
+                        request.getPurpose(), request.getRequestedAt(),
+                        request.getApprovedAt().isEmpty() ? "Not recorded" : request.getApprovedAt()
+                };
+            }
+            model.addRow(row);
+        }
+    }
+
+    private void approveNextRoomRequest() {
+        try {
+            RoomScheduleManager manager = RoomScheduleManager.getInstance();
+            if (manager.getPendingRequests().length == 0) {
+                JOptionPane.showMessageDialog(this, "There are no pending requests to approve.",
+                        "No Pending Requests", JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+
+            RoomReservation approved = manager.approveNextPendingRequest();
+            refreshRoomRequests();
+            JOptionPane.showMessageDialog(this,
+                    "The request for " + approved.getStudentName() + " has been approved. A notification has been sent to " + approved.getStudentName() + ".",
+                    "Request Approved", JOptionPane.INFORMATION_MESSAGE);
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Unable to approve the room reservation request: " + ex.getMessage(),
+                    "Room Scheduling Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void rejectNextRoomRequest() {
+        try {
+            RoomScheduleManager manager = RoomScheduleManager.getInstance();
+            RoomReservation[] pending = manager.getPendingRequests();
+            if (pending.length == 0) {
+                JOptionPane.showMessageDialog(this, "There are no pending requests to reject.",
+                        "No Pending Requests", JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+
+            RoomReservation nextRequest = pending[0];
+            int confirm = JOptionPane.showConfirmDialog(this,
+                    "Reject the oldest request from " + nextRequest.getStudentName()
+                            + " for " + nextRequest.getRoom() + " on "
+                            + nextRequest.getDate() + "?",
+                    "Confirm Rejection", JOptionPane.YES_NO_OPTION);
+            if (confirm != JOptionPane.YES_OPTION) return;
+
+            RoomReservation rejected = manager.rejectNextPendingRequest();
+            refreshRoomRequests();
+            JOptionPane.showMessageDialog(this,
+                    "The request for " + rejected.getStudentName() + " has been rejected. A notification has been sent to " + rejected.getStudentName() + ".",
+                    "Request Rejected", JOptionPane.INFORMATION_MESSAGE);
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Unable to reject the room reservation request: " + ex.getMessage(),
+                    "Room Scheduling Error", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private void placeholder(String feature) {
