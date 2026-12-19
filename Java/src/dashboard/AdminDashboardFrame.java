@@ -13,6 +13,11 @@ import javax.swing.table.DefaultTableModel;
 import roomscheduling.RoomReservation;
 import roomscheduling.RoomScheduleManager;
 
+import BorrowBook.BorrowManager;
+import BorrowBook.BorrowRecord;
+import java.util.LinkedList;
+import java.util.Queue;
+
 public class AdminDashboardFrame extends JFrame {
 	
     private static final Color NAVY = new Color(0, 78, 116);
@@ -36,6 +41,13 @@ public class AdminDashboardFrame extends JFrame {
     private DefaultTableModel roomRequestsModel;
     private JTable approvedRoomRequestsTable;
     private DefaultTableModel approvedRoomRequestsModel;
+
+    private final BorrowManager borrowManager = new BorrowManager();
+    private Queue<BorrowRecord> borrowQueue = new LinkedList<>();
+    private JLabel pendingValue;
+    private JLabel queueCountValue;
+    private JTable requestsTable;
+    private DefaultTableModel requestsModel;
 
     public AdminDashboardFrame() {
         this(new BookHelper());
@@ -80,7 +92,11 @@ public class AdminDashboardFrame extends JFrame {
         contentPanel.setOpaque(false);
         contentPanel.add(buildOverviewPage(), "overview");
         contentPanel.add(buildInventoryPage(), "inventory");
+<<<<<<< HEAD
+        contentPanel.add(buildRequestsPage(), "requests");
+=======
         contentPanel.add(buildRoomSchedulingPage(), "rooms");
+>>>>>>> 5133a690d3103546cab1b838521babe072cec0d4
 
         root.add(header, BorderLayout.NORTH);
         root.add(sidebar, BorderLayout.WEST);
@@ -106,8 +122,7 @@ public class AdminDashboardFrame extends JFrame {
         sidebar.add(Box.createVerticalStrut(8));
         sidebar.add(sidebarButton("Books Inventory", false, this::showInventory));
         sidebar.add(Box.createVerticalStrut(8));
-        sidebar.add(sidebarButton("Borrowing Requests", false,
-                () -> placeholder("Borrowing Requests")));
+        sidebar.add(sidebarButton("Borrowing Requests", false, this::showRequests));
         sidebar.add(Box.createVerticalStrut(8));
         sidebar.add(sidebarButton("Room Scheduling", false,
                 this::showRoomScheduling));
@@ -168,9 +183,15 @@ public class AdminDashboardFrame extends JFrame {
         stats.setOpaque(false);
         totalBooksValue = new JLabel("0");
         stats.add(statCard("Total Book Titles", totalBooksValue, "Registered in system"));
+<<<<<<< HEAD
+        pendingValue = new JLabel("0");
+        stats.add(statCard("Pending Borrow Requests", pendingValue, "Waiting for approval"));
+        stats.add(statCard("Study Room Requests", new JLabel("—"), "Not connected yet"));
+=======
         stats.add(statCard("Pending Borrow Requests", new JLabel("—"), "Not connected yet"));
         pendingRoomRequestsValue = new JLabel("0");
         stats.add(statCard("Study Room Requests", pendingRoomRequestsValue, "Pending admin approval"));
+>>>>>>> 5133a690d3103546cab1b838521babe072cec0d4
         stats.setMaximumSize(new Dimension(Integer.MAX_VALUE, 135));
         stats.setPreferredSize(new Dimension(900, 135));
 
@@ -531,10 +552,133 @@ public class AdminDashboardFrame extends JFrame {
         }
     }
 
+    private JPanel buildRequestsPage() {
+    JPanel page = new JPanel(new BorderLayout(0, 18));
+    page.setOpaque(false);
+    page.setBorder(new EmptyBorder(30, 28, 28, 28));
+
+    JPanel headings = new JPanel();
+    headings.setOpaque(false);
+    headings.setLayout(new BoxLayout(headings, BoxLayout.Y_AXIS));
+    JLabel title = new JLabel("Borrowing Requests");
+    title.setFont(new Font("Segoe UI", Font.BOLD, 28));
+    JLabel subtitle = new JLabel("Requests are served in the order they were submitted (queue)");
+    subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+    subtitle.setForeground(new Color(85, 98, 108));
+    headings.add(title);
+    headings.add(Box.createVerticalStrut(4));
+    headings.add(subtitle);
+
+    JPanel tableCard = whiteCard();
+    tableCard.setLayout(new BorderLayout(0, 12));
+
+    JPanel tableHeader = new JPanel(new BorderLayout());
+    tableHeader.setOpaque(false);
+    queueCountValue = new JLabel("0 pending");
+    queueCountValue.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+    queueCountValue.setForeground(new Color(90, 100, 108));
+    tableHeader.add(cardHeading("Pending Queue"), BorderLayout.WEST);
+    tableHeader.add(queueCountValue, BorderLayout.EAST);
+
+    requestsModel = new DefaultTableModel(
+            new Object[]{"#", "Record ID", "Student No.", "Name", "Book ID",
+                    "Book Title", "Borrow Date", "Return Date"}, 0) {
+        @Override
+        public boolean isCellEditable(int row, int column) { return false; }
+    };
+    requestsTable = new JTable(requestsModel);
+    requestsTable.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+    requestsTable.setRowHeight(30);
+    requestsTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+    requestsTable.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
+    requestsTable.getTableHeader().setBackground(LIGHT_BLUE);
+    requestsTable.setFillsViewportHeight(true);
+
+    JScrollPane scroll = new JScrollPane(requestsTable);
+    scroll.setBorder(BorderFactory.createLineBorder(BORDER));
+
+    JButton rejectButton = colorButton("Reject Front Request", new Color(196, 57, 66));
+    rejectButton.addActionListener(e -> processFrontRequest(false));
+    JButton acceptButton = colorButton("Accept Front Request", new Color(34, 139, 84));
+    acceptButton.addActionListener(e -> processFrontRequest(true));
+
+    JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
+    actions.setOpaque(false);
+    actions.add(rejectButton);
+    actions.add(acceptButton);
+
+    tableCard.add(tableHeader, BorderLayout.NORTH);
+    tableCard.add(scroll, BorderLayout.CENTER);
+    tableCard.add(actions, BorderLayout.SOUTH);
+
+    page.add(headings, BorderLayout.NORTH);
+    page.add(tableCard, BorderLayout.CENTER);
+    return page;
+   }
+
+    private JButton colorButton(String text, Color color) {
+    JButton button = new JButton(text);
+    button.setFont(new Font("Segoe UI", Font.BOLD, 14));
+    button.setForeground(Color.WHITE);
+    button.setBackground(color);
+    button.setFocusPainted(false);
+    button.setBorder(new EmptyBorder(10, 16, 10, 16));
+    button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+    return button;
+    }
+
+    private void refreshRequests() {
+    borrowQueue = borrowManager.getPendingQueue();
+
+    if (requestsModel != null) {
+        requestsModel.setRowCount(0);
+        int position = 1;
+        for (BorrowRecord r : borrowQueue) {
+            requestsModel.addRow(new Object[]{position++, r.getRecordId(),
+                    r.getStudentNumber(), r.getFullName(), r.getBookId(),
+                    r.getBookTitle(), r.getBorrowDate(), r.getReturnDate()});
+        }
+        if (requestsModel.getRowCount() > 0) requestsTable.setRowSelectionInterval(0, 0);
+    }
+    if (queueCountValue != null) queueCountValue.setText(borrowQueue.size() + " pending");
+    if (pendingValue != null) pendingValue.setText(String.valueOf(borrowQueue.size()));
+    }
+
+    private void processFrontRequest(boolean accept) {
+    BorrowRecord front = borrowQueue.peek();
+    if (front == null) {
+        JOptionPane.showMessageDialog(this, "There are no pending requests.",
+                "Queue Empty", JOptionPane.INFORMATION_MESSAGE);
+        return;
+    }
+
+    String action = accept ? "Accept" : "Reject";
+    int confirm = JOptionPane.showConfirmDialog(this,
+            action + " request " + front.getRecordId() + "?\n"
+                    + front.getFullName() + " - " + front.getBookTitle(),
+            "Confirm " + action, JOptionPane.YES_NO_OPTION);
+    if (confirm != JOptionPane.YES_OPTION) return;
+
+    borrowQueue.poll(); // remove from the front of the queue
+    borrowManager.updateStatus(front.getRecordId(), accept ? "APPROVED" : "REJECTED");
+    refreshRequests();
+    }
+
     private void showOverview() {
+<<<<<<< HEAD
+    contentLayout.show(contentPanel, "overview");
+    refreshBookTable();
+    refreshRequests();
+    }
+
+    private void showRequests() {
+    contentLayout.show(contentPanel, "requests");
+    refreshRequests();
+=======
         contentLayout.show(contentPanel, "overview");
         refreshBookTable();
         refreshRoomRequests();
+>>>>>>> 5133a690d3103546cab1b838521babe072cec0d4
     }
 
     private void showInventory() {

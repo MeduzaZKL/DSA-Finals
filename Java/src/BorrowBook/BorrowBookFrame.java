@@ -30,6 +30,7 @@ import javax.swing.JTextField;
 import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -48,6 +49,7 @@ public class BorrowBookFrame extends JFrame {
     private JComboBox<String> borrowDay, borrowMonth, borrowYear;
     private JComboBox<String> returnDay, returnMonth, returnYear;
     private JButton submitButton, cancelButton;
+    private final BorrowManager manager = new BorrowManager();
 
     public BorrowBookFrame() {
         setTitle("UbianHub - Borrow Book");
@@ -392,7 +394,42 @@ public class BorrowBookFrame extends JFrame {
     }
 
     private void submitActionPerformed(java.awt.event.ActionEvent evt) {
-        // TODO add your handling code here:
+    String name = nameField.getText().trim();
+    String studentNum = studentNumField.getText().trim();
+    String phone = phoneField.getText().trim();
+    String title = bookTitleField.getText().trim();
+    String bookId = bookIdField.getText().trim();
+
+    if (name.isEmpty() || studentNum.isEmpty() || phone.isEmpty()
+            || title.isEmpty() || bookId.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Please fill in all fields.",
+                "Missing Information", JOptionPane.WARNING_MESSAGE);
+        return;
+    }
+
+    LocalDate borrow = readDate(borrowDay, borrowMonth, borrowYear);
+    LocalDate ret = readDate(returnDay, returnMonth, returnYear);
+
+    if (!ret.isAfter(borrow)) {
+        JOptionPane.showMessageDialog(this, "Return date must be after the borrow date.",
+                "Invalid Dates", JOptionPane.WARNING_MESSAGE);
+        return;
+    }
+
+    String error = manager.submitRequest(studentNum, name, phone, bookId, title, borrow, ret);
+    if (error != null) {
+        JOptionPane.showMessageDialog(this, error, "Request Failed", JOptionPane.ERROR_MESSAGE);
+        return;
+    }
+
+    JOptionPane.showMessageDialog(this, "Request submitted! Wait for admin approval.");
+    dispose();
+}
+
+private LocalDate readDate(JComboBox<String> day, JComboBox<String> month, JComboBox<String> year) {
+    return LocalDate.of(Integer.parseInt((String) year.getSelectedItem()),
+            month.getSelectedIndex() + 1,
+            Integer.parseInt((String) day.getSelectedItem()));
     }
 
     public static void main(String[] args) {
