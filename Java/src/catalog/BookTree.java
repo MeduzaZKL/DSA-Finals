@@ -10,6 +10,7 @@ public class BookTree {
         size = 0;
     }
 
+    // INSERT BOOK
     public void insert(Book book) {
         root = insertRecursive(root, book);
         size++;
@@ -22,9 +23,7 @@ public class BookTree {
         }
 
         if (book.getYear() < node.book.getYear()) {
-
             node.left = insertRecursive(node.left, book);
-
         } else {
             node.right = insertRecursive(node.right, book);
         }
@@ -32,21 +31,17 @@ public class BookTree {
         return node;
     }
 
+    // SEARCH BY YEAR
     public BookArray searchByYear(int year) {
-
         BookArray results = new BookArray();
-
         searchYearRecursive(root, year, results);
-
         return results;
     }
 
     private void searchYearRecursive(
             BookNode node, int year, BookArray results) {
 
-        if (node == null) {
-            return;
-        }
+        if (node == null) return;
 
         if (year <= node.book.getYear()) {
             searchYearRecursive(node.left, year, results);
@@ -61,13 +56,12 @@ public class BookTree {
         }
     }
 
+    // FILTER BY YEAR RANGE
     public BookArray filterByYearRange(int minYear, int maxYear) {
 
         BookArray results = new BookArray();
 
-        if (minYear > maxYear) {
-            return results;
-        }
+        if (minYear > maxYear) return results;
 
         filterRecursive(root, minYear, maxYear, results);
 
@@ -75,14 +69,10 @@ public class BookTree {
     }
 
     private void filterRecursive(
-            BookNode node,
-            int minYear,
-            int maxYear,
-            BookArray results) {
+            BookNode node, int minYear,
+            int maxYear, BookArray results) {
 
-        if (node == null) {
-            return;
-        }
+        if (node == null) return;
 
         if (node.book.getYear() >= minYear) {
             filterRecursive(node.left, minYear, maxYear, results);
@@ -90,7 +80,6 @@ public class BookTree {
 
         if (node.book.getYear() >= minYear
                 && node.book.getYear() <= maxYear) {
-
             results.add(node.book);
         }
 
@@ -99,6 +88,7 @@ public class BookTree {
         }
     }
 
+    // SEARCH BY TITLE, AUTHOR, OR SUBJECT
     public BookArray searchBooks(String query) {
 
         BookArray results = new BookArray();
@@ -107,7 +97,8 @@ public class BookTree {
             return results;
         }
 
-        searchTextRecursive(root, query.trim().toLowerCase(), results);
+        searchTextRecursive(
+                root, query.trim().toLowerCase(), results);
 
         return results;
     }
@@ -115,9 +106,7 @@ public class BookTree {
     private void searchTextRecursive(
             BookNode node, String query, BookArray results) {
 
-        if (node == null) {
-            return;
-        }
+        if (node == null) return;
 
         Book book = node.book;
 
@@ -132,6 +121,7 @@ public class BookTree {
         searchTextRecursive(node.right, query, results);
     }
 
+    // GET ALL BOOKS IN YEAR ORDER
     public BookArray getAllBooksSorted() {
 
         BookArray results = new BookArray();
@@ -144,9 +134,7 @@ public class BookTree {
     private void inorderTraversal(
             BookNode node, BookArray results) {
 
-        if (node == null) {
-            return;
-        }
+        if (node == null) return;
 
         inorderTraversal(node.left, results);
 
@@ -155,6 +143,42 @@ public class BookTree {
         inorderTraversal(node.right, results);
     }
 
+    // REMOVE BOOK BY ISBN
+    public boolean removeByIsbn(String isbn) {
+
+        if (isbn == null || isbn.trim().isEmpty()) {
+            return false;
+        }
+
+        BookArray allBooks = getAllBooksSorted();
+        BookTree newTree = new BookTree();
+
+        boolean removed = false;
+
+        for (int i = 0; i < allBooks.size(); i++) {
+
+            Book book = allBooks.get(i);
+
+            if (!removed &&
+                    book.getIsbn().equalsIgnoreCase(isbn.trim())) {
+
+                removed = true;
+
+            } else {
+
+                newTree.insert(book);
+            }
+        }
+
+        if (removed) {
+            root = newTree.root;
+            size = newTree.size;
+        }
+
+        return removed;
+    }
+
+    // GET TOTAL NUMBER OF BOOKS
     public int size() {
         return size;
     }

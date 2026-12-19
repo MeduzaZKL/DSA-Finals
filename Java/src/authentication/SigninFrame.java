@@ -3,7 +3,7 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.File;
-
+import javax.swing.JOptionPane;
 /*
  * Login button: jLoginActionPerformed
  * Show Password: jshow_passwordActionPerformed
@@ -216,33 +216,37 @@ public class SigninFrame extends javax.swing.JFrame {
 
     private void jLoginActionPerformed(java.awt.event.ActionEvent evt) {
 
-        String username = jUsername.getText();
+        String username = jUsername.getText().trim();
         String password = new String(jPasswordField1.getPassword());
 
-        if (username.isEmpty() || password.isEmpty()) {
+        if (validateLogin(username, password)) {
 
-            javax.swing.JOptionPane.showMessageDialog(
-                this, "Please fill in all fields."
-            );
+            if (username.equalsIgnoreCase("admin")
+                    && password.equals("123")) {
 
-        } else if (validateLogin(username, password)) {
+                dashboard.AdminDashboardFrame admin =
+                        new dashboard.AdminDashboardFrame();
 
-            javax.swing.JOptionPane.showMessageDialog(
-                this, "Login Successful!"
-            );
+                admin.setVisible(true);
 
-            dashboard.MainDashboardFrame home =  new dashboard.MainDashboardFrame();
-            home.setVisible(true);
-            
+            } else {
+
+                dashboard.MainDashboardFrame user =
+                        new dashboard.MainDashboardFrame();
+
+                user.setVisible(true);
+            }
+
             this.dispose();
 
         } else {
 
-            javax.swing.JOptionPane.showMessageDialog(
-                this, "Incorrect username or password."
+            JOptionPane.showMessageDialog(
+                this,
+                "Invalid username or password."
             );
         }
-    }        
+    }      
     
     /*
      * This is the function for showing or hiding the password.  

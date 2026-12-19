@@ -227,7 +227,7 @@ public class RoomSchedulingFrame extends JFrame {
         fgbc.gridy = row;
         fgbc.weightx = 0.0;
         fgbc.anchor = GridBagConstraints.NORTHWEST;
-        formCard.add(createRowLabel("Purpose of Study / Equipment Needed:"), fgbc);
+        formCard.add(createRowLabel("Purpose of Study:"), fgbc);
 
         JTextArea purposeArea = new JTextArea(3, 20);
         purposeArea.setFont(new Font("Segoe UI", Font.PLAIN, 14));
