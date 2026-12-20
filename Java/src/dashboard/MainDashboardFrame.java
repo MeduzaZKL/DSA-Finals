@@ -5,17 +5,16 @@ import javax.swing.border.EmptyBorder;
 
 import catalog.Book;
 import catalog.BookArray;
+import catalog.BookGraph;
 import catalog.BookHelper;
 import authentication.SignUpFrame;
 import roomscheduling.RoomSchedulingFrame;
-import BorrowBook.BorrowBookFrame;
 
 import java.awt.*;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
 import java.awt.image.ConvolveOp;
 import java.awt.image.Kernel;
-
 
 public class MainDashboardFrame extends JFrame {
 
@@ -25,6 +24,7 @@ public class MainDashboardFrame extends JFrame {
     private static final Color TEXT = new Color(42, 52, 60);
 
     private final BookHelper bookHelper = new BookHelper();
+    private final BookGraph bookGraph = new BookGraph();
 
     private JPanel page;
     private JPanel drawer;
@@ -37,9 +37,11 @@ public class MainDashboardFrame extends JFrame {
     public MainDashboardFrame() {
         setTitle("Library Dashboard");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(AppNavigator.WINDOW_WIDTH, AppNavigator.WINDOW_HEIGHT);
+        setSize(1000, 720);
         setMinimumSize(new Dimension(800, 600));
         setLocationRelativeTo(null);
+
+        buildRecommendationGraph();
 
         page = buildPage();
         setContentPane(page);
@@ -47,6 +49,11 @@ public class MainDashboardFrame extends JFrame {
         menuOverlay = new MenuOverlay();
         setGlassPane(menuOverlay);
         getGlassPane().setVisible(false);
+    }
+
+    private void buildRecommendationGraph() {
+        BookArray allBooks = bookHelper.getAllBooksSorted();
+        bookGraph.buildRelationshipEdges(allBooks);
     }
 
     private JPanel buildPage() {
@@ -82,7 +89,8 @@ public class MainDashboardFrame extends JFrame {
                 showMessage("Search Books", "Enter a book title, author, or subject to search.");
             } else {
                 BookArray results = bookHelper.searchBooks(query);
-                showBooks("Search Results: " + query, results);
+                BookArray recommendations = bookGraph.recommendFrom(results, 5);
+                showBooksWithRecommendations("Search Results: " + query, results, recommendations);
             }
         };
         searchField.addActionListener(searchAction);
@@ -117,17 +125,18 @@ public class MainDashboardFrame extends JFrame {
 
         content.add(sectionTitle("Features"));
         content.add(Box.createVerticalStrut(16));
-
         content.add(featureCard("▣", "Book Borrowing",
-                "Browse available books and submit a borrowing request."));
+                "Browse available books and submit a borrowing request.",
+                this::borrowCardActionPerformed));
         content.add(Box.createVerticalStrut(12));
-
         content.add(featureCard("▦", "Scheduling",
-                "Reserve a study room for your individual or group study sessions."));
+                "Reserve a study room for your individual or group study sessions.",
+                this::schedulingCardActionPerformed));
         content.add(Box.createVerticalStrut(12));
-
         content.add(featureCard("▶", "Access E-learning Materials",
-                "Explore digital learning materials and other academic resources."));
+                "Explore digital learning materials and other academic resources.",
+                e -> showMessage("E-learning Materials",
+                        "E-learning portal and digital resources will be connected here.")));
         content.add(Box.createVerticalStrut(35));
 
         JPanel contact = new JPanel();
@@ -165,12 +174,43 @@ public class MainDashboardFrame extends JFrame {
         return root;
     }
 
-    private void showBooks(String title, BookArray books) {
+    private void showBooksWithRecommendations(String title, BookArray books, BookArray recommendations) {
         if (books == null || books.isEmpty()) {
             showMessage(title, "No matching books were found.");
             return;
         }
 
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setPreferredSize(new Dimension(780, 440));
+
+        panel.add(buildBooksTableScroll(books, 190));
+        panel.add(Box.createVerticalStrut(14));
+
+        JLabel recLabel = new JLabel("Related Recommendations (Graph)");
+        recLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        recLabel.setForeground(NAVY);
+        recLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.add(recLabel);
+        panel.add(Box.createVerticalStrut(6));
+
+        if (recommendations == null || recommendations.isEmpty()) {
+            JLabel empty = new JLabel("No additional related books found.");
+            empty.setFont(new Font("Segoe UI", Font.ITALIC, 13));
+            empty.setAlignmentX(Component.LEFT_ALIGNMENT);
+            panel.add(empty);
+        } else {
+            JScrollPane recScroll = buildBooksTableScroll(recommendations, 150);
+            recScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
+            panel.add(recScroll);
+        }
+
+        JOptionPane.showMessageDialog(
+                this, panel, title + " — " + books.size() + " book(s)",
+                JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private JScrollPane buildBooksTableScroll(BookArray books, int height) {
         String[] columns = {"Title", "Author", "Subject", "Year", "ISBN"};
         Object[][] rows = new Object[books.size()][columns.length];
 
@@ -192,11 +232,27 @@ public class MainDashboardFrame extends JFrame {
         table.setEnabled(false);
 
         JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setPreferredSize(new Dimension(760, Math.min(300, 55 + books.size() * 28)));
+        scrollPane.setPreferredSize(new Dimension(760, height));
+        return scrollPane;
+    }
 
-        JOptionPane.showMessageDialog(
-                this, scrollPane, title + " — " + books.size() + " book(s)",
-                JOptionPane.INFORMATION_MESSAGE);
+    private void borrowCardActionPerformed(ActionEvent evt) {
+        BooksFrame booksFrame = new BooksFrame();
+        booksFrame.setVisible(true);
+        this.dispose();
+    }
+
+    private void reserveActionPerformed(ActionEvent evt) {
+        closeMenu();
+        RoomSchedulingFrame room = new RoomSchedulingFrame();
+        room.setVisible(true);
+        this.dispose();
+    }
+
+    private void schedulingCardActionPerformed(ActionEvent evt) {
+        RoomSchedulingFrame room = new RoomSchedulingFrame();
+        room.setVisible(true);
+        this.dispose();
     }
 
     private JLabel sectionTitle(String text) {
@@ -230,7 +286,7 @@ public class MainDashboardFrame extends JFrame {
         return area;
     }
 
-    private JPanel featureCard(String symbol, String title, String description) {
+    private JPanel featureCard(String symbol, String title, String description, ActionListener onClick) {
         JPanel card = new JPanel(new BorderLayout(18, 0));
         card.setBackground(new Color(248, 251, 253));
         card.setBorder(BorderFactory.createCompoundBorder(
@@ -265,6 +321,27 @@ public class MainDashboardFrame extends JFrame {
 
         card.add(icon, BorderLayout.WEST);
         card.add(textPanel, BorderLayout.CENTER);
+
+        if (onClick != null) {
+            card.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            card.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    onClick.actionPerformed(
+                            new ActionEvent(card, ActionEvent.ACTION_PERFORMED, title));
+                }
+
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    card.setBackground(new Color(240, 247, 252));
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    card.setBackground(new Color(248, 251, 253));
+                }
+            });
+        }
 
         return card;
     }
@@ -349,7 +426,6 @@ public class MainDashboardFrame extends JFrame {
         JButton whatsNew = menuItem("What's New");
         JButton services = menuItem("Services");
         JButton books = menuItem("Books");
-        JButton logout = menuItem("Logout");
 
         servicesSubmenu = new JPanel();
         servicesSubmenu.setLayout(new BoxLayout(servicesSubmenu, BoxLayout.Y_AXIS));
@@ -360,27 +436,44 @@ public class MainDashboardFrame extends JFrame {
         JButton borrow = submenuItem("Borrow a Book");
         JButton reserve = submenuItem("Reserve a Study Room");
         JButton customer = submenuItem("Customer Service");
-        borrow.addActionListener(e -> AppNavigator.borrow(this));
-        reserve.addActionListener(e -> AppNavigator.rooms(this));
+
+        borrow.addActionListener(e -> {
+            closeMenu();
+            BooksFrame book = new BooksFrame();
+            book.setVisible(true);
+            this.dispose();
+        });
+
+        reserve.addActionListener(this::reserveActionPerformed);
+
+        customer.addActionListener(e -> {
+            closeMenu();
+            showMessage("Customer Service", "Customer service page will be connected here.");
+        });
+
         servicesSubmenu.add(borrow);
         servicesSubmenu.add(reserve);
         servicesSubmenu.add(customer);
 
         services.addActionListener(e -> {
             servicesSubmenu.setVisible(!servicesSubmenu.isVisible());
-            drawer.revalidate(); drawer.repaint();
+            services.setText(servicesSubmenu.isVisible()
+                    ? "Services   " : "Services   ");
+            drawer.revalidate();
+            drawer.repaint();
         });
-        
-        home.addActionListener(e -> AppNavigator.home(this));
 
+        home.addActionListener(e -> closeMenu());
         whatsNew.addActionListener(e -> {
             closeMenu();
-            AppNavigator.whatsNew(this);
+            showMessage("What's New", "Updates and announcements will appear here.");
         });
-
-        books.addActionListener(e -> AppNavigator.books(this));
-
-        logout.addActionListener(e -> AppNavigator.logout(this));
+        books.addActionListener(e -> {
+            closeMenu();
+            BooksFrame book = new BooksFrame();
+            book.setVisible(true);
+            this.dispose();
+        });
 
         drawer.add(menuTitle);
         drawer.add(home);
@@ -388,8 +481,6 @@ public class MainDashboardFrame extends JFrame {
         drawer.add(services);
         drawer.add(servicesSubmenu);
         drawer.add(books);
-        drawer.add(Box.createVerticalGlue());
-        drawer.add(logout);
     }
 
     private JButton submenuItem(String text) {
