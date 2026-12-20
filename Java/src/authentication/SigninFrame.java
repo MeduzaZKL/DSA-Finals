@@ -1,8 +1,8 @@
 package authentication;
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
-import java.io.File;
 import javax.swing.JOptionPane;
 /*
  * Login button: jLoginActionPerformed

@@ -1,5 +1,6 @@
 package roomscheduling;
 
+import datastructures.Queue;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -8,8 +9,6 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayDeque;
-import java.util.Queue;
 
 public final class RoomScheduleManager {
     private static final DateTimeFormatter TIMESTAMP_FORMAT =
@@ -22,8 +21,8 @@ public final class RoomScheduleManager {
     private int reservationCount;
     private RoomReservation[] pendingRequests = new RoomReservation[8];
     private int pendingCount;
-    private final Queue<RoomReservation> decisionQueue = new ArrayDeque<>();
-    private final Queue<RoomReservation> approvedQueue = new ArrayDeque<>();
+    private final Queue<RoomReservation> decisionQueue = new Queue<>();
+    private final Queue<RoomReservation> approvedQueue = new Queue<>();
     private long nextId = 1;
 
     public static RoomScheduleManager getInstance() throws IOException {
@@ -103,7 +102,7 @@ public final class RoomScheduleManager {
     }
 
     public RoomReservation[] getApprovedQueue() {
-        return approvedQueue.toArray(new RoomReservation[0]);
+        return approvedQueue.toArray(new RoomReservation[approvedQueue.size()]);
     }
 
     public RoomReservation approveNextPendingRequest() throws IOException {
@@ -123,7 +122,7 @@ public final class RoomScheduleManager {
         saveReservations(updatedReservations, reservationCount);
 
         reservations = updatedReservations;
-        decisionQueue.remove();
+        decisionQueue.dequeue();
         removePendingRequest(pending.getId());
         addApprovedReservation(approved);
         return approved;
@@ -142,7 +141,7 @@ public final class RoomScheduleManager {
         saveReservations(updatedReservations, reservationCount);
 
         reservations = updatedReservations;
-        decisionQueue.remove();
+        decisionQueue.dequeue();
         removePendingRequest(pending.getId());
         return rejected;
     }
@@ -229,7 +228,7 @@ public final class RoomScheduleManager {
             pendingRequests = copyAndGrow(pendingRequests, pendingRequests.length * 2);
         }
         pendingRequests[pendingCount++] = reservation;
-        decisionQueue.offer(reservation);
+        decisionQueue.enqueue(reservation);
     }
 
     private void removePendingRequest(long reservationId) {
@@ -251,7 +250,7 @@ public final class RoomScheduleManager {
     }
 
     private void addApprovedReservation(RoomReservation reservation) {
-        approvedQueue.offer(reservation);
+        approvedQueue.enqueue(reservation);
     }
 
     private static RoomReservation[] copyItems(RoomReservation[] items, int count) {

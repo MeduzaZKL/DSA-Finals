@@ -1,7 +1,7 @@
 package authentication;
+import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
-import java.io.BufferedWriter;
 import java.io.IOException;
 
 public class SignUpFrame extends javax.swing.JFrame {
@@ -215,6 +215,42 @@ public class SignUpFrame extends javax.swing.JFrame {
 		        );
 		
 		        return false;
+		    }
+
+            if (username.contains(".") || password.contains(".")) {
+		
+		        javax.swing.JOptionPane.showMessageDialog(
+		            this, "Periods are not allowed."
+		        );
+		
+		        return false;
+		    }
+            
+            if (password.length() < 8 || password.length() > 16 && username.length() < 3 || username.length() > 20) {
+                    
+                javax.swing.JOptionPane.showMessageDialog(
+                    this, "Password must be at least 8 characters long and cannot be longer than 16 characters. \n Username must be at least 3 characters long and cannot be longer than 20 characters."
+                );
+                    
+                return false;
+            }
+
+            if (username.length() < 3 || username.length() > 20) {
+		
+		        javax.swing.JOptionPane.showMessageDialog(
+		            this, "Username must be at least 3 characters long and cannot be longer than 20 characters."
+		        );
+		
+		      return false;
+		    }
+
+            if (password.length() < 8 || password.length() > 16) {
+		
+		        javax.swing.JOptionPane.showMessageDialog(
+		            this, "Password must be at least 8 characters long and cannot be longer than 16 characters."
+		        );
+		
+		      return false;
 		    }
 		
 		    File folder = new File("Database");
